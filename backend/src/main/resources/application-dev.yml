@@ -1,0 +1,12 @@
+spring:
+  devtools:
+    restart:
+      enabled: true
+    livereload:
+      enabled: false
+
+logging:
+  level:
+    com.pacepilot: DEBUG
+    org.springframework.security: INFO
+    org.hibernate.SQL: WARN

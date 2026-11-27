@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:pacepilot;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: test-only-secret-0123456789abcdef0123456789abcdef
+    access-token-ttl: PT15M
+    refresh-token-ttl: P1D
+  cors:
+    allowed-origins: "*"
+
+logging:
+  level:
+    root: WARN
+    com.pacepilot: INFO

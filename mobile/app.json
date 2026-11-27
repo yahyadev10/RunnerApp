@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "PacePilot AI",
+    "slug": "pacepilot-ai",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "pacepilot",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "assetBundlePatterns": ["**/*"],
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PacePilot AI uses your location to track the route and pace of your runs.",
+          "locationAlwaysAndWhenInUsePermission": "PacePilot AI keeps recording your run when the screen is off or you switch apps.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0E9F6E"
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ai.pacepilot.app"
+    },
+    "android": {
+      "package": "ai.pacepilot.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}

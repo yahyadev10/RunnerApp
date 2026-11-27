@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/node_modules
+**/target
+**/.expo
+**/dist
+**/coverage
+docs
+*.md

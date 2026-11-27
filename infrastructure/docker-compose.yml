@@ -1,0 +1,11 @@
+# Convenience entry point that mirrors the repository-root stack.
+#
+# The canonical file is `../docker-compose.yml` so that running
+# `docker compose up --build` from the repository root automatically loads the
+# root `.env` file. This wrapper keeps the documented `infrastructure/`
+# structure without duplicating service definitions.
+#
+# Requires Docker Compose v2.20+ (include support), which ships with current
+# Docker Desktop releases.
+include:
+  - ../docker-compose.yml
