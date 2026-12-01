@@ -36,40 +36,6 @@ services:
     networks:
       - pacepilot
 
-  ollama:
-    image: ollama/ollama:latest
-    container_name: pacepilot-ollama
-    restart: unless-stopped
-    environment:
-      OLLAMA_KEEP_ALIVE: 30m
-    ports:
-      - "${OLLAMA_PORT:-11434}:11434"
-    volumes:
-      - ollama-data:/root/.ollama
-    healthcheck:
-      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
-    networks:
-      - pacepilot
-
-  ollama-init:
-    image: ollama/ollama:latest
-    container_name: pacepilot-ollama-init
-    restart: "no"
-    environment:
-      OLLAMA_HOST: http://ollama:11434
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
-    entrypoint: ["/bin/sh", "-c"]
-    command: ["ollama pull \"$${OLLAMA_MODEL}\""]
-    depends_on:
-      ollama:
-        condition: service_healthy
-    networks:
-      - pacepilot
-
   backend:
     build:
       context: ./backend
@@ -85,11 +51,13 @@ services:
       APP_ACCESS_TOKEN_TTL: ${APP_ACCESS_TOKEN_TTL:-PT15M}
       APP_REFRESH_TOKEN_TTL: ${APP_REFRESH_TOKEN_TTL:-P30D}
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-*}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-ollama-local}
-      OPENAI_MODEL: ${OPENAI_MODEL:-qwen2.5:3b}
-      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://ollama:11434/v1}
-      OPENAI_TEMPERATURE: ${OPENAI_TEMPERATURE:-0.3}
-      OPENAI_MAX_TOOL_ROUNDS: ${OPENAI_MAX_TOOL_ROUNDS:-4}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      GROQ_TEMPERATURE: ${GROQ_TEMPERATURE:-0.3}
+      GROQ_MAX_TOKENS: ${GROQ_MAX_TOKENS:-4096}
+      GROQ_MAX_TOOL_ROUNDS: ${GROQ_MAX_TOOL_ROUNDS:-4}
+      GROQ_PLAN_HORIZON_WEEKS: ${GROQ_PLAN_HORIZON_WEEKS:-2}
       MAVEN_OPTS: -Dstyle.color=never
     ports:
       - "${BACKEND_PORT:-8080}:8080"
@@ -100,8 +68,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      ollama:
-        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/health >/dev/null || exit 1"]
       interval: 10s
@@ -123,7 +89,7 @@ services:
       EXPO_NO_TELEMETRY: "1"
       NODE_ENV: development
     ports:
-      - "${MOBILE_PORT:-8081}:8081"
+      - "${MOBILE_PORT:-8082}:8082"
       - "19000:19000"
       - "19001:19001"
       - "19002:19002"
@@ -135,7 +101,7 @@ services:
     tty: true
     stdin_open: true
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/status | grep -q 'packager-status:running' || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/status | grep -q 'packager-status:running' || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 30
@@ -167,7 +133,6 @@ volumes:
   pgadmin-data:
   maven-cache:
   mobile-node-modules:
-  ollama-data:
 
 networks:
   pacepilot:

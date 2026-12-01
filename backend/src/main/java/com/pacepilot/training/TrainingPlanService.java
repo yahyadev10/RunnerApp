@@ -8,15 +8,21 @@ import com.pacepilot.onboarding.RunningObjective;
 import com.pacepilot.onboarding.RunningObjectiveRepository;
 import com.pacepilot.onboarding.TrainingAvailability;
 import com.pacepilot.onboarding.TrainingAvailabilityRepository;
+import com.pacepilot.performance.PerformanceRange;
+import com.pacepilot.performance.PerformanceService;
 import com.pacepilot.performance.PersonalRecord;
 import com.pacepilot.performance.PersonalRecordRepository;
+import com.pacepilot.performance.dto.PerformanceSummaryResponse;
 import com.pacepilot.training.dto.TrainingPlanResponse;
 import com.pacepilot.training.dto.TrainingWeekResponse;
 import com.pacepilot.training.dto.WorkoutResponse;
+import com.pacepilot.training.engine.AiTrainingPlanGenerator;
 import com.pacepilot.training.engine.GeneratedPlan;
 import com.pacepilot.training.engine.RunnerPlanInput;
-import com.pacepilot.training.engine.TrainingPlanGenerator;
 import com.pacepilot.user.User;
+import com.pacepilot.workout.CompletedWorkoutService;
+import com.pacepilot.workout.dto.CompletedWorkoutResponse;
+import com.pacepilot.workout.dto.WorkoutFeedbackResponse;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -39,7 +45,9 @@ public class TrainingPlanService {
     private final TrainingPlanRepository trainingPlanRepository;
     private final TrainingWeekRepository trainingWeekRepository;
     private final PlannedWorkoutRepository plannedWorkoutRepository;
-    private final TrainingPlanGenerator generator;
+    private final AiTrainingPlanGenerator aiGenerator;
+    private final CompletedWorkoutService completedWorkoutService;
+    private final PerformanceService performanceService;
 
     public TrainingPlanService(RunnerProfileRepository runnerProfileRepository,
                                RunningObjectiveRepository runningObjectiveRepository,
@@ -48,7 +56,9 @@ public class TrainingPlanService {
                                TrainingPlanRepository trainingPlanRepository,
                                TrainingWeekRepository trainingWeekRepository,
                                PlannedWorkoutRepository plannedWorkoutRepository,
-                               TrainingPlanGenerator generator) {
+                               AiTrainingPlanGenerator aiGenerator,
+                               CompletedWorkoutService completedWorkoutService,
+                               PerformanceService performanceService) {
         this.runnerProfileRepository = runnerProfileRepository;
         this.runningObjectiveRepository = runningObjectiveRepository;
         this.trainingAvailabilityRepository = trainingAvailabilityRepository;
@@ -56,7 +66,9 @@ public class TrainingPlanService {
         this.trainingPlanRepository = trainingPlanRepository;
         this.trainingWeekRepository = trainingWeekRepository;
         this.plannedWorkoutRepository = plannedWorkoutRepository;
-        this.generator = generator;
+        this.aiGenerator = aiGenerator;
+        this.completedWorkoutService = completedWorkoutService;
+        this.performanceService = performanceService;
     }
 
     public TrainingPlanResponse generate(User user) {
@@ -106,7 +118,10 @@ public class TrainingPlanService {
                 .toList()
         );
 
-        GeneratedPlan generated = generator.generate(input, today);
+        Map<String, Object> context =
+            runnerContext(user, profile, objectives, availability, records);
+        GeneratedPlan generated = aiGenerator.generate(
+            input, today, profile.getPreferredLanguage(), context);
 
         List<TrainingPlan> activePlans =
             trainingPlanRepository.findByUser_IdAndStatus(user.getId(), PlanStatus.ACTIVE);
@@ -287,6 +302,115 @@ public class TrainingPlanService {
             workout.getCoachingExplanation(),
             workout.getStatus()
         );
+    }
+
+    private Map<String, Object> runnerContext(User user,
+                                              RunnerProfile profile,
+                                              List<RunningObjective> objectives,
+                                              TrainingAvailability availability,
+                                              List<PersonalRecord> records) {
+        Map<String, Object> context = new LinkedHashMap<>();
+        Map<String, Object> profileContext = new LinkedHashMap<>();
+        profileContext.put("age", profile.getAge());
+        profileContext.put("weightKg", profile.getWeightKg());
+        profileContext.put("heightCm", profile.getHeightCm());
+        profileContext.put("preferredLanguage", profile.getPreferredLanguage());
+        profileContext.put("timeZone", profile.getTimeZone());
+        profileContext.put("experienceLevel", profile.getExperienceLevel());
+        profileContext.put("experienceMonths", profile.getExperienceMonths());
+        profileContext.put("weeklyFrequency", profile.getWeeklyFrequency());
+        profileContext.put("avgWeeklyDistanceKm", profile.getAvgWeeklyDistanceKm());
+        profileContext.put("comfortableDistanceKm", profile.getComfortableDistanceKm());
+        profileContext.put("fatigueLevel", profile.getFatigueLevel());
+        profileContext.put("recoveryStatus", profile.getRecoveryStatus());
+        profileContext.put("injuries", profile.getInjuries());
+        profileContext.put("currentPain", profile.getCurrentPain());
+        profileContext.put("sleepHours", profile.getSleepHours());
+        context.put("profile", profileContext);
+
+        Map<String, Object> availabilityContext = new LinkedHashMap<>();
+        availabilityContext.put("maxSessionMinutes", availability.getMaxSessionMinutes());
+        availabilityContext.put("preferredTrainingDays",
+            availability.getPreferredTrainingDays());
+        context.put("availability", availabilityContext);
+
+        context.put("objectives", objectives.stream().map(objective -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("objectiveType", objective.getObjectiveType());
+            item.put("targetRaceDate", objective.getTargetRaceDate());
+            item.put("targetTimeSeconds", objective.getTargetTimeSeconds());
+            return item;
+        }).toList());
+
+        context.put("personalRecords", records.stream().map(record -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("distanceLabel", record.getDistanceLabel());
+            item.put("timeSeconds", record.getTimeSeconds());
+            return item;
+        }).toList());
+
+        context.put("recentWorkouts", completedWorkoutService.history(user, 12).stream()
+            .map(this::workoutContext)
+            .toList());
+        context.put("performanceSummary", performanceContext(
+            performanceService.summary(user, PerformanceRange.THIRTY_DAYS)));
+        return context;
+    }
+
+    private Map<String, Object> workoutContext(CompletedWorkoutResponse workout) {
+        Map<String, Object> context = new LinkedHashMap<>();
+        context.put("startedAt", workout.startedAt());
+        context.put("finishedAt", workout.finishedAt());
+        context.put("distanceKm", workout.distanceKm());
+        context.put("durationSeconds", workout.durationSeconds());
+        context.put("avgPaceSecPerKm", workout.avgPaceSecPerKm());
+        context.put("avgHeartRate", workout.avgHeartRate());
+        context.put("elevationGainM", workout.elevationGainM());
+        context.put("source", workout.source());
+        context.put("feedback", feedbackContext(workout.feedback()));
+        return context;
+    }
+
+    private Map<String, Object> feedbackContext(WorkoutFeedbackResponse feedback) {
+        if (feedback == null) {
+            return null;
+        }
+        Map<String, Object> context = new LinkedHashMap<>();
+        context.put("rpe", feedback.rpe());
+        context.put("tiredness", feedback.tiredness());
+        context.put("recovery", feedback.recovery());
+        context.put("pain", feedback.pain());
+        context.put("painDetails", feedback.painDetails());
+        context.put("comments", feedback.comments());
+        return context;
+    }
+
+    private Map<String, Object> performanceContext(PerformanceSummaryResponse summary) {
+        Map<String, Object> context = new LinkedHashMap<>();
+        context.put("range", summary.range());
+        context.put("from", summary.from());
+        context.put("to", summary.to());
+        context.put("runCount", summary.runCount());
+        context.put("totalDistanceKm", summary.totalDistanceKm());
+        context.put("totalDurationSeconds", summary.totalDurationSeconds());
+        context.put("avgPaceSecPerKm", summary.avgPaceSecPerKm());
+        context.put("longestRunKm", summary.longestRunKm());
+        context.put("currentWeekDistanceKm", summary.currentWeekDistanceKm());
+        context.put("currentMonthDistanceKm", summary.currentMonthDistanceKm());
+        context.put("plannedSessions", summary.plannedSessions());
+        context.put("completedPlannedSessions", summary.completedPlannedSessions());
+        context.put("plannedDistanceKm", summary.plannedDistanceKm());
+        context.put("distanceCompletionPct", summary.distanceCompletionPct());
+        context.put("consistencyPct", summary.consistencyPct());
+        context.put("avgRpe", summary.avgRpe());
+        context.put("avgTiredness", summary.avgTiredness());
+        context.put("avgRecovery", summary.avgRecovery());
+        context.put("painReports", summary.painReports());
+        context.put("previousPeriod", summary.previousPeriod());
+        context.put("recentComparisons", summary.recentComparisons());
+        context.put("personalRecords", summary.personalRecords());
+        context.put("insights", summary.insights());
+        return context;
     }
 
     private LocalDate today(User user) {

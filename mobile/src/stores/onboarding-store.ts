@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { create } from "zustand";
 
 import {
@@ -55,7 +56,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       set({
         status: "incomplete",
         data: base,
-        error: getErrorMessage(error, "Unable to load your runner profile."),
+        error: getErrorMessage(error, tr("Unable to load your runner profile.")),
       });
     }
   },
@@ -70,7 +71,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       const response = await onboardingService.saveDraft(get().data);
       set({ ...applyStatus(response, get().data), saving: false });
     } catch (error) {
-      set({ saving: false, error: getErrorMessage(error, "Unable to save your progress.") });
+      set({ saving: false, error: getErrorMessage(error, tr("Unable to save your progress.")) });
       throw error;
     }
   },
@@ -81,7 +82,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
       const response = await onboardingService.complete(get().data);
       set({ ...applyStatus(response, get().data), completing: false });
     } catch (error) {
-      set({ completing: false, error: getErrorMessage(error, "Unable to complete onboarding.") });
+      set({ completing: false, error: getErrorMessage(error, tr("Unable to complete onboarding.")) });
       throw error;
     }
   },

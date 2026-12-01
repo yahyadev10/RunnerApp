@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import "react-native-gesture-handler";
 import "@/features/run/background-location";
 
@@ -18,6 +19,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useAuthStore } from "@/stores/auth-store";
+import { useLanguageStore } from "@/stores/language-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { authGradient, buildTheme, spacing } from "@/theme";
 
@@ -37,13 +39,16 @@ export default function RootLayout() {
   const status = useAuthStore((state) => state.status);
   const user = useAuthStore((state) => state.user);
   const hydrate = useAuthStore((state) => state.hydrate);
+  const hydrateLanguage = useLanguageStore((state) => state.hydrate);
+  const appLanguage = useLanguageStore((state) => state.language);
   const onboardingStatus = useOnboardingStore((state) => state.status);
   const loadOnboarding = useOnboardingStore((state) => state.load);
   const resetOnboarding = useOnboardingStore((state) => state.reset);
 
   useEffect(() => {
     void hydrate();
-  }, [hydrate]);
+    void hydrateLanguage();
+  }, [hydrate, hydrateLanguage]);
 
   useEffect(() => {
     if (status === "authenticated" && user) {
@@ -69,6 +74,7 @@ export default function RootLayout() {
               <SplashView dark={theme.dark} />
             ) : (
               <Stack
+                key={appLanguage}
                 screenOptions={{
                   headerShown: false,
                   contentStyle: { backgroundColor: theme.colors.background },
@@ -88,8 +94,8 @@ function SplashView({ dark }: { dark: boolean }) {
       <View style={styles.splashLogo}>
         <Text style={styles.splashLogoMark}>P</Text>
       </View>
-      <Text style={styles.splashTitle}>PacePilot AI</Text>
-      <Text style={styles.splashSubtitle}>Preparing your coach…</Text>
+      <Text style={styles.splashTitle}>{tr("PacePilot AI")}</Text>
+      <Text style={styles.splashSubtitle}>{tr("Preparing your coach…")}</Text>
       <ActivityIndicator color="#5CF2B4" style={styles.splashSpinner} />
     </LinearGradient>
   );

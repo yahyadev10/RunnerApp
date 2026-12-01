@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ComponentProps } from "react";
 import type { Ionicons } from "@expo/vector-icons";
 
@@ -18,7 +19,21 @@ export interface Option<T extends string> {
   icon?: IconName;
 }
 
-export const OBJECTIVE_OPTIONS: Option<ObjectiveType>[] = [
+function localizedOption<T extends string>(option: Option<T>): Option<T> {
+  const label = option.label;
+  const description = option.description;
+  return {
+    ...option,
+    get label() {
+      return tr(label);
+    },
+    get description() {
+      return description ? tr(description) : undefined;
+    },
+  };
+}
+
+const objectiveOptions: Option<ObjectiveType>[] = [
   { value: "RUN_FASTER", label: "Run faster", description: "Add structured speed work.", icon: "flash-outline" },
   {
     value: "IMPROVE_ENDURANCE",
@@ -72,6 +87,8 @@ export const OBJECTIVE_OPTIONS: Option<ObjectiveType>[] = [
   },
 ];
 
+export const OBJECTIVE_OPTIONS = objectiveOptions.map(localizedOption);
+
 export const RACE_OBJECTIVES: ObjectiveType[] = [
   "RACE_5K",
   "RACE_10K",
@@ -79,7 +96,7 @@ export const RACE_OBJECTIVES: ObjectiveType[] = [
   "RACE_MARATHON",
 ];
 
-export const EXPERIENCE_OPTIONS: Option<ExperienceLevel>[] = [
+const experienceOptions: Option<ExperienceLevel>[] = [
   {
     value: "BEGINNER",
     label: "Beginner",
@@ -100,13 +117,17 @@ export const EXPERIENCE_OPTIONS: Option<ExperienceLevel>[] = [
   },
 ];
 
-export const RECOVERY_OPTIONS: Option<RecoveryStatus>[] = [
+export const EXPERIENCE_OPTIONS = experienceOptions.map(localizedOption);
+
+const recoveryOptions: Option<RecoveryStatus>[] = [
   { value: "POOR", label: "Poor", description: "Tired, sore or poorly recovered.", icon: "battery-dead-outline" },
   { value: "FAIR", label: "Fair", description: "Some fatigue but ready to train.", icon: "battery-half-outline" },
   { value: "GOOD", label: "Good", description: "Rested and feeling strong.", icon: "battery-full-outline" },
 ];
 
-export const DAY_OPTIONS: Option<DayOfWeek>[] = [
+export const RECOVERY_OPTIONS = recoveryOptions.map(localizedOption);
+
+const dayOptions: Option<DayOfWeek>[] = [
   { value: "MONDAY", label: "Mon" },
   { value: "TUESDAY", label: "Tue" },
   { value: "WEDNESDAY", label: "Wed" },
@@ -116,14 +137,18 @@ export const DAY_OPTIONS: Option<DayOfWeek>[] = [
   { value: "SUNDAY", label: "Sun" },
 ];
 
-export const DISTANCE_OPTIONS: Option<DistanceLabel>[] = [
+export const DAY_OPTIONS = dayOptions.map(localizedOption);
+
+const distanceOptions: Option<DistanceLabel>[] = [
   { value: "FIVE_K", label: "5K" },
   { value: "TEN_K", label: "10K" },
   { value: "HALF_MARATHON", label: "Half" },
   { value: "MARATHON", label: "Marathon" },
 ];
 
-export const DISTANCE_LABELS: Record<DistanceLabel, string> = {
+export const DISTANCE_OPTIONS = distanceOptions.map(localizedOption);
+
+const distanceLabels: Record<DistanceLabel, string> = {
   ONE_K: "1K",
   FIVE_K: "5K",
   TEN_K: "10K",
@@ -131,3 +156,10 @@ export const DISTANCE_LABELS: Record<DistanceLabel, string> = {
   MARATHON: "Marathon",
   OTHER: "Other",
 };
+
+export const DISTANCE_LABELS = new Proxy(distanceLabels, {
+  get(target, key) {
+    const value = Reflect.get(target, key);
+    return typeof value === "string" ? tr(value) : value;
+  },
+});

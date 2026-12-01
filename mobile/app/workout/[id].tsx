@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -21,13 +22,21 @@ import {
 import { getErrorMessage } from "@/services/http-error";
 import { trainingService } from "@/services/training-service";
 import { radius, spacing } from "@/theme";
-import type { Workout } from "@/types/training";
+import type { Workout, WorkoutStatus } from "@/types/training";
 import {
   formatDistance,
   formatDuration,
   formatPaceRange,
   formatShortDate,
 } from "@/utils/format";
+
+const WORKOUT_STATUS_LABELS: Record<WorkoutStatus, string> = {
+  PLANNED: "Planned",
+  IN_PROGRESS: "In progress",
+  COMPLETED: "Completed",
+  MISSED: "Not done",
+  SKIPPED: "Skipped",
+};
 
 export default function WorkoutDetailScreen() {
   const theme = useTheme();
@@ -66,12 +75,12 @@ export default function WorkoutDetailScreen() {
         <Header onBack={goBack} />
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
-            <Text variant="titleMedium">Workout unavailable</Text>
+            <Text variant="titleMedium">{tr("Workout unavailable")}</Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {getErrorMessage(workoutQuery.error, "This workout could not be loaded.")}
+              {getErrorMessage(workoutQuery.error, tr("This workout could not be loaded."))}
             </Text>
             <Button mode="contained" onPress={() => void workoutQuery.refetch()}>
-              Retry
+              {tr("Retry")}
             </Button>
           </Card.Content>
         </Card>
@@ -113,10 +122,10 @@ export default function WorkoutDetailScreen() {
             variant="bodyMedium"
             style={{ color: theme.colors.onPrimaryContainer, opacity: 0.8 }}
           >
-            {formatShortDate(workout.scheduledDate)} · Week {workout.weekNumber}
+            {formatShortDate(workout.scheduledDate)} · {tr(`Week ${workout.weekNumber}`)}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onPrimaryContainer }}>
-            {workout.purpose ?? "A planned session in your current training block."}
+            {workout.purpose ?? tr("A planned session in your current training block.")}
           </Text>
         </Card.Content>
       </Card>
@@ -126,17 +135,17 @@ export default function WorkoutDetailScreen() {
           <View style={styles.metricsGrid}>
             <Metric
               icon="navigate-outline"
-              label="Distance"
+              label={tr("Distance")}
               value={formatDistance(workout.plannedDistanceKm)}
             />
             <Metric
               icon="time-outline"
-              label="Duration"
+              label={tr("Duration")}
               value={formatDuration(workout.estimatedDurationSeconds)}
             />
             <Metric
               icon="speedometer-outline"
-              label="Target pace"
+              label={tr("Target pace")}
               value={formatPaceRange(
                 workout.targetPaceMinSecPerKm,
                 workout.targetPaceMaxSecPerKm,
@@ -144,33 +153,33 @@ export default function WorkoutDetailScreen() {
             />
             <Metric
               icon="flame-outline"
-              label="Intensity"
+              label={tr("Intensity")}
               value={INTENSITY_LABELS[workout.intensity]}
             />
           </View>
           <InstructionSection
-            title="Warm-up"
+            title={tr("Warm-up")}
             icon="walk-outline"
             text={workout.warmupInstructions}
           />
           <InstructionSection
-            title="Main workout"
+            title={tr("Main workout")}
             icon="flash-outline"
             text={workout.mainInstructions}
             highlight
           />
           <InstructionSection
-            title="Recovery intervals"
+            title={tr("Recovery intervals")}
             icon="refresh-outline"
             text={workout.recoveryIntervals}
           />
           <InstructionSection
-            title="Cool-down"
+            title={tr("Cool-down")}
             icon="leaf-outline"
             text={workout.cooldownInstructions}
           />
           <InstructionSection
-            title="Why this session"
+            title={tr("Why this session")}
             icon="bulb-outline"
             text={workout.coachingExplanation}
           />
@@ -180,10 +189,10 @@ export default function WorkoutDetailScreen() {
       {isRest ? (
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
-            <Text variant="titleSmall">Recovery guidance</Text>
+            <Text variant="titleSmall">{tr("Recovery guidance")}</Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
               {workout.mainInstructions ??
-                "Full rest or light mobility. Recovery is where adaptation happens."}
+                tr("Full rest or light mobility. Recovery is where adaptation happens.")}
             </Text>
           </Card.Content>
         </Card>
@@ -193,20 +202,19 @@ export default function WorkoutDetailScreen() {
         <Card.Content style={styles.cardContent}>
           <View style={styles.rowBetween}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              SESSION STATUS
+              {tr("SESSION STATUS")}
             </Text>
             <Text variant="labelMedium" style={{ color: theme.colors.primary }}>
-              {workout.status}
+              {tr(WORKOUT_STATUS_LABELS[workout.status])}
             </Text>
           </View>
           {isRest ? (
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Rest days are protected. No completion is required.
+              {tr("Rest days are protected. No completion is required.")}
             </Text>
           ) : isCompleted ? (
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              This planned session is completed. Open Run to review your saved activity or add
-              feedback.
+              {tr("This planned session is completed. Open Run to review it or add feedback.")}
             </Text>
           ) : (
             <>
@@ -221,7 +229,7 @@ export default function WorkoutDetailScreen() {
                   })
                 }
               >
-                Start GPS workout
+                {tr("Start GPS workout")}
               </Button>
               <Button
                 mode="outlined"
@@ -233,11 +241,10 @@ export default function WorkoutDetailScreen() {
                   })
                 }
               >
-                Log manually
+                {tr("Log manually")}
               </Button>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                GPS runs track distance, pace and route. Both modes complete this planned
-                session and ask for recovery feedback.
+                {tr("GPS runs track distance, pace and route. Either option completes the session and asks how you felt.")}
               </Text>
             </>
           )}
@@ -250,9 +257,9 @@ export default function WorkoutDetailScreen() {
 function Header({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.headerRow}>
-      <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel="Go back" />
+      <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel={tr("Go back")} />
       <Text variant="titleMedium" style={styles.headerTitle}>
-        Workout details
+        {tr("Workout details")}
       </Text>
       <View style={styles.headerSpacer} />
     </View>

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import axios from "axios";
 
 import type { ApiErrorBody } from "@/types/auth";
@@ -8,7 +9,7 @@ export function isNotFoundError(error: unknown): boolean {
 
 export function getErrorMessage(
   error: unknown,
-  fallback = "Something went wrong. Please try again.",
+  fallback = tr("Something went wrong. Please try again."),
 ): string {
   if (axios.isAxiosError(error)) {
     const body = error.response?.data as ApiErrorBody | undefined;
@@ -25,7 +26,7 @@ export function getErrorMessage(
     }
 
     if (!error.response) {
-      return "Network error. Check that the API is reachable from this device.";
+      return tr("You appear to be offline. Please try again.");
     }
   }
 

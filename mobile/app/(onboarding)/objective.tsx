@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -36,16 +37,16 @@ export default function ObjectiveScreen() {
     setDateError(null);
 
     if (data.objectives.length === 0) {
-      setError("Select at least one objective.");
+      setError(tr("Select at least one objective."));
       return;
     }
     if (hasRace) {
       if (!data.targetRaceDate) {
-        setDateError("A target race date is required for a race objective.");
+        setDateError(tr("A target race date is required for a race objective."));
         return;
       }
       if (!isFutureDate(data.targetRaceDate)) {
-        setDateError("Use a future date in YYYY-MM-DD format.");
+        setDateError(tr("Use a future date in YYYY-MM-DD format."));
         return;
       }
     }
@@ -72,8 +73,8 @@ export default function ObjectiveScreen() {
   return (
     <OnboardingShell
       step={2}
-      title="What are you training for?"
-      subtitle="Select every goal that matters. Your weekly structure and workout types will be derived from this choice."
+      title={tr("What are you training for?")}
+      subtitle={tr("Select every goal that matters. Your weekly structure and workout types will be derived from this choice.")}
       onBack={goBack}
       onNext={() => void onNext()}
       nextLoading={loading || saving}
@@ -99,9 +100,9 @@ export default function ObjectiveScreen() {
             { backgroundColor: theme.colors.surfaceVariant, borderColor: theme.colors.outlineVariant },
           ]}
         >
-          <Text variant="titleSmall">Race details</Text>
+          <Text variant="titleSmall">{tr("Race details")}</Text>
           <TextInput
-            label="Target race date"
+            label={tr("Target race date")}
             mode="outlined"
             value={data.targetRaceDate ?? ""}
             onChangeText={(value) => {
@@ -117,10 +118,10 @@ export default function ObjectiveScreen() {
           />
           {dateError ? <HelperText type="error">{dateError}</HelperText> : null}
           <DurationInput
-            label="Target finishing time (optional)"
+            label={tr("Target finishing time (optional)")}
             value={data.targetTimeSeconds}
             onChange={(seconds) => update({ targetTimeSeconds: seconds })}
-            helper="Enter hours, minutes and seconds, for example 1:45:00."
+            helper={tr("Enter hours, minutes and seconds, for example 1:45:00.")}
           />
         </View>
       ) : null}

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -116,12 +117,12 @@ export default function TrainingScreen() {
       return;
     }
     Alert.alert(
-      "Generate a new plan?",
-      "Your current active plan will be archived. Workouts and history stay available.",
+      tr("Generate a new plan?"),
+      tr("Your current plan will be replaced. Past runs and workouts stay available."),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: tr("Cancel"), style: "cancel" },
         {
-          text: "Regenerate",
+          text: tr("Regenerate"),
           onPress: () => generateMutation.mutate(),
         },
       ],
@@ -134,7 +135,7 @@ export default function TrainingScreen() {
         <View style={styles.loading}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Loading your training plan…
+            {tr("Loading your training plan…")}
           </Text>
         </View>
       </Screen>
@@ -145,16 +146,16 @@ export default function TrainingScreen() {
     return (
       <Screen>
         <Text variant="headlineSmall" style={styles.title}>
-          Training plan
+          {tr("Training plan")}
         </Text>
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
-            <Text variant="titleMedium">Unable to load your plan</Text>
+            <Text variant="titleMedium">{tr("Unable to load your plan")}</Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {getErrorMessage(planQuery.error, "The training plan API is unreachable.")}
+              {getErrorMessage(planQuery.error, tr("We couldn't load your plan. Please try again."))}
             </Text>
             <Button mode="contained" onPress={() => void planQuery.refetch()}>
-              Retry
+              {tr("Retry")}
             </Button>
           </Card.Content>
         </Card>
@@ -166,33 +167,32 @@ export default function TrainingScreen() {
     return (
       <Screen>
         <Text variant="headlineSmall" style={styles.title}>
-          Training plan
+          {tr("Training plan")}
         </Text>
         <Card mode="elevated" style={styles.generateCard}>
           <Card.Content style={styles.cardContent}>
             <View style={[styles.iconCircle, { backgroundColor: theme.colors.primaryContainer }]}>
               <Ionicons name="calendar-outline" size={26} color={theme.colors.primary} />
             </View>
-            <Text variant="titleLarge">Build your first block</Text>
+            <Text variant="titleLarge">{tr("Build your first block")}</Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              PacePilot calculates real paces and weekly volume from your profile, personal
-              records, availability and recovery status. No generic templates.
+              {tr("Your plan is built from your profile, goals and recovery.")}
             </Text>
             <View style={styles.bulletRow}>
               <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.primary} />
               <Text variant="bodySmall" style={styles.bulletText}>
-                Weekly structure with easy, quality, long and rest days
+                {tr("Weekly structure with easy, quality, long and rest days")}
               </Text>
             </View>
             <View style={styles.bulletRow}>
               <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.primary} />
               <Text variant="bodySmall" style={styles.bulletText}>
-                Base, development, specific, taper and recovery phases
+                {tr("Base, development, specific, taper and recovery phases")}
               </Text>
             </View>
             {generateMutation.isError ? (
               <Text variant="bodySmall" style={{ color: theme.colors.error }}>
-                {getErrorMessage(generateMutation.error, "Unable to generate your plan.")}
+                {getErrorMessage(generateMutation.error, tr("Unable to generate your plan."))}
               </Text>
             ) : null}
             <Button
@@ -204,7 +204,7 @@ export default function TrainingScreen() {
               style={styles.actionButton}
               contentStyle={styles.actionButtonContent}
             >
-              Generate my training plan
+              {tr("Generate my training plan")}
             </Button>
           </Card.Content>
         </Card>
@@ -215,6 +215,20 @@ export default function TrainingScreen() {
   const objective =
     OBJECTIVE_OPTIONS.find((option) => option.value === plan.objectiveType)?.label ??
     plan.objectiveType;
+  const objectiveShortLabels: Record<string, string> = {
+    RUN_FASTER: "Speed",
+    IMPROVE_ENDURANCE: "Endurance",
+    INCREASE_DISTANCE: "Distance",
+    IMPROVE_PACE: "Pace",
+    BREAK_RECORD: "PR",
+    START_RUNNING: "Start",
+    RETURN_TO_RUNNING: "Return",
+    RACE_5K: "5K",
+    RACE_10K: "10K",
+    RACE_HALF_MARATHON: "Half",
+    RACE_MARATHON: "Marathon",
+  };
+  const compactObjective = objectiveShortLabels[plan.objectiveType] ?? objective;
   const progress = calculatePlanProgress(plan, today);
   const selected = week;
   const completedSessions = plan.weeks
@@ -226,7 +240,7 @@ export default function TrainingScreen() {
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
           <Text variant="headlineSmall" style={styles.title}>
-            Training plan
+            {tr("Training plan")}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {objective}
@@ -236,13 +250,13 @@ export default function TrainingScreen() {
           icon="refresh"
           onPress={confirmGenerate}
           disabled={generateMutation.isPending}
-          accessibilityLabel="Regenerate plan"
+          accessibilityLabel={tr("Regenerate plan")}
         />
       </View>
 
       {generateMutation.isError ? (
         <Text variant="bodySmall" style={{ color: theme.colors.error }}>
-          {getErrorMessage(generateMutation.error, "Unable to regenerate your plan.")}
+          {getErrorMessage(generateMutation.error, tr("Unable to regenerate your plan."))}
         </Text>
       ) : null}
 
@@ -263,7 +277,7 @@ export default function TrainingScreen() {
           <View style={styles.rowBetween}>
             <View>
               <Text variant="labelMedium" style={styles.eyebrow}>
-                OVERALL PROGRESS
+                {tr("OVERALL PROGRESS")}
               </Text>
               <Text variant="headlineSmall">{progress}%</Text>
             </View>
@@ -282,9 +296,13 @@ export default function TrainingScreen() {
             style={styles.progressBar}
           />
           <View style={styles.statsRow}>
-            <PlanStat label="Peak week" value={formatDistance(plan.weeklyMileageTargetKm)} />
-            <PlanStat label="Completed" value={`${completedSessions}`} />
-            <PlanStat label="Objective" value={objective} compact />
+            <PlanStat
+              label={tr("Peak week")}
+              value={formatDistance(plan.weeklyMileageTargetKm)}
+              wide
+            />
+            <PlanStat label={tr("Completed")} value={`${completedSessions}`} />
+            <PlanStat label={tr("Objective")} value={compactObjective} compact />
           </View>
         </Card.Content>
       </Card>
@@ -293,21 +311,29 @@ export default function TrainingScreen() {
         <>
           <View style={styles.weekHeader}>
             <IconButton
-              icon="chevron-back"
+              icon="chevron-left"
+              size={24}
+              style={styles.weekNavButton}
               disabled={selected.weekNumber <= 1}
               onPress={() => setSelectedWeek(selected.weekNumber - 1)}
               accessibilityLabel="Previous week"
             />
             <View style={styles.weekTitle}>
-              <Text variant="titleMedium">
+              <Text variant="titleMedium" numberOfLines={1}>
                 Week {selected.weekNumber} of {plan.totalWeeks}
               </Text>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
+              <Text
+                variant="bodySmall"
+                numberOfLines={1}
+                style={{ color: theme.colors.onSurfaceVariant }}
+              >
                 {PHASE_LABELS[selected.phase]} · {formatDateRange(selected.startDate, selected.endDate)}
               </Text>
             </View>
             <IconButton
-              icon="chevron-forward"
+              icon="chevron-right"
+              size={24}
+              style={styles.weekNavButton}
               disabled={selected.weekNumber >= plan.totalWeeks}
               onPress={() => setSelectedWeek(selected.weekNumber + 1)}
               accessibilityLabel="Next week"
@@ -316,13 +342,13 @@ export default function TrainingScreen() {
 
           <View style={styles.weekMetaRow}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              {formatDistance(selected.targetDistanceKm)} planned · {selected.targetSessions}{" "}
-              sessions
+              {tr("This week")} · {formatDistance(selected.targetDistanceKm)} planned ·{" "}
+              {selected.targetSessions} {tr("sessions")}
             </Text>
             {weekContainsToday(selected, today) ? (
               <View style={[styles.badge, { backgroundColor: theme.colors.primaryContainer }]}>
                 <Text variant="labelSmall" style={{ color: theme.colors.onPrimaryContainer }}>
-                  Current week
+                  {tr("Current week")}
                 </Text>
               </View>
             ) : null}
@@ -354,7 +380,7 @@ export default function TrainingScreen() {
           <Card.Content style={styles.nextContent}>
             <View style={styles.nextText}>
               <Text variant="labelSmall" style={styles.eyebrow}>
-                NEXT SESSION · {formatShortDate(nextWorkout.scheduledDate).toUpperCase()}
+                {tr(`NEXT SESSION · ${formatShortDate(nextWorkout.scheduledDate).toUpperCase()}`)}
               </Text>
               <Text variant="titleMedium">{WORKOUT_LABELS[nextWorkout.workoutType]}</Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -404,10 +430,10 @@ function AdaptationPanel({
         <View style={styles.rowBetween}>
           <View>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              ADAPTIVE TRAINING
+              {tr("ADAPTIVE TRAINING")}
             </Text>
             <Text variant="titleMedium">
-              {latest ? ADAPTATION_LABELS[latest.decision] : "Waiting for recent feedback"}
+              {latest ? tr(ADAPTATION_LABELS[latest.decision]) : tr("Waiting for recent feedback")}
             </Text>
           </View>
           <View style={[styles.adaptationIcon, { backgroundColor: theme.colors.surfaceVariant }]}>
@@ -421,61 +447,45 @@ function AdaptationPanel({
 
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {latest
-            ? latest.reason
-            : "Complete a workout and its feedback. The deterministic engine reviews load, pace, adherence, pain and recovery before changing anything."}
+            ? tr(ADAPTATION_DESCRIPTIONS[latest.decision])
+            : tr("Log a workout and how you felt. PacePilot reviews your effort, pace and recovery before adjusting your plan.")}
         </Text>
 
         {latest ? (
-          <>
-            <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {formatShortDate(latest.createdAt)} ·{" "}
-              {latest.parametersChanged.length > 0
-                ? `${latest.parametersChanged.length} parameter${latest.parametersChanged.length > 1 ? "s" : ""} changed`
-                : "No workout parameter changed"}
-            </Text>
-            {latest.parametersChanged.slice(0, 3).map((change) => (
-              <View key={change} style={styles.adaptationChange}>
-                <Ionicons name="ellipse" size={6} color={decisionColor} />
-                <Text variant="bodySmall" style={styles.adaptationChangeText}>
-                  {change}
-                </Text>
-              </View>
-            ))}
-            {latest.safetyConsiderations ? (
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Safety · {latest.safetyConsiderations}
-              </Text>
-            ) : null}
-          </>
+          <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
+            {formatShortDate(latest.createdAt)} · {tr("Plan updated")}
+          </Text>
         ) : null}
 
-        {loading ? <Text variant="bodySmall">Loading adaptation history…</Text> : null}
+        {loading ? <Text variant="bodySmall">{tr("Updating your plan…")}</Text> : null}
         {error ? (
           <Text variant="bodySmall" style={{ color: theme.colors.error }}>
-            {getErrorMessage(error, "Adaptation history is unavailable.")}
+            {tr("We couldn't load your plan updates. Please try again.")}
           </Text>
         ) : null}
         {analyzeError ? (
           <Text variant="bodySmall" style={{ color: theme.colors.error }}>
-            {getErrorMessage(analyzeError, "Unable to analyze training data.")}
+            {tr("We couldn't update your plan. Please try again.")}
           </Text>
         ) : null}
 
         <View style={styles.actionRow}>
           <Button
             mode="contained"
-            icon="pulse-outline"
+            icon="pulse"
             loading={analyzing}
             disabled={analyzing}
             onPress={onAnalyze}
             style={styles.flexButton}
           >
-            Analyze now
+            {tr("Analyze now")}
           </Button>
           {adaptations.length > 1 ? (
-            <Button mode="outlined" style={styles.flexButton} onPress={onToggleHistory}>
-              {historyOpen ? "Hide history" : `History (${adaptations.length})`}
-            </Button>
+              <Button mode="outlined" style={styles.flexButton} onPress={onToggleHistory}>
+                {historyOpen
+                  ? tr("Hide past updates")
+                  : `${tr("Past updates")} (${adaptations.length})`}
+              </Button>
           ) : null}
         </View>
 
@@ -485,10 +495,10 @@ function AdaptationPanel({
                 key={adaptation.id}
                 style={[styles.historyRow, { borderColor: theme.colors.outlineVariant }]}
               >
-                <Text variant="titleSmall">{ADAPTATION_LABELS[adaptation.decision]}</Text>
+                <Text variant="titleSmall">{tr(ADAPTATION_LABELS[adaptation.decision])}</Text>
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
                   {formatShortDate(adaptation.createdAt)} ·{" "}
-                  {ADAPTATION_DESCRIPTIONS[adaptation.decision]}
+                  {tr(ADAPTATION_DESCRIPTIONS[adaptation.decision])}
                 </Text>
               </View>
             ))
@@ -586,17 +596,21 @@ function PlanStat({
   label,
   value,
   compact,
+  wide,
 }: {
   label: string;
   value: string;
   compact?: boolean;
+  wide?: boolean;
 }) {
   const theme = useTheme();
   return (
-    <View style={styles.stat}>
+    <View style={[styles.stat, wide && styles.statWide]}>
       <Text
         variant={compact ? "titleSmall" : "headlineSmall"}
-        numberOfLines={1}
+        numberOfLines={compact ? 1 : 2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
         style={{ color: theme.colors.onSurface }}
       >
         {value}
@@ -710,16 +724,30 @@ const styles = StyleSheet.create({
   stat: {
     flex: 1,
     gap: 2,
+    minWidth: 0,
+  },
+  statWide: {
+    flex: 1.3,
   },
   weekHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  weekNavButton: {
+    margin: 0,
+    marginTop: -spacing.xs,
+    width: 36,
+    height: 36,
   },
   weekTitle: {
     flex: 1,
     alignItems: "center",
     gap: 2,
+    minWidth: 0,
+    paddingHorizontal: spacing.xs,
   },
   weekMetaRow: {
     flexDirection: "row",

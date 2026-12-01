@@ -60,7 +60,7 @@ class CoachNotConfiguredIntegrationTest {
                 .content("{\"message\":\"How is my training going?\"}"))
             .andExpect(status().isServiceUnavailable())
             .andExpect(jsonPath("$.message").value(
-                "AI coach is not configured. Start the local Ollama service or set OPENAI_API_KEY."));
+                "AI coach is not configured. Set GROQ_API_KEY and restart the backend."));
     }
 
     private String register(String email) throws Exception {

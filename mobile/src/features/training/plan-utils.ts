@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { TrainingPlan, TrainingWeek, Workout } from "@/types/training";
 import {
   formatDistance,
@@ -53,7 +54,7 @@ export function calculatePlanProgress(plan: TrainingPlan, today: string): number
 
 export function workoutSummary(workout: Workout): string {
   if (workout.workoutType === "REST_DAY") {
-    return "Recovery and adaptation";
+    return tr("Recovery and adaptation");
   }
   const parts: string[] = [];
   if (workout.plannedDistanceKm !== null) {
@@ -65,5 +66,5 @@ export function workoutSummary(workout: Workout): string {
   if (workout.estimatedDurationSeconds !== null) {
     parts.push(formatDuration(workout.estimatedDurationSeconds));
   }
-  return parts.join(" · ") || "Open for instructions";
+  return parts.join(" · ") || tr("Open for instructions");
 }

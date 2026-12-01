@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -14,8 +15,8 @@ import {
 } from "react-native-paper";
 
 import { Screen } from "@/components/layout/Screen";
-import { API_URL } from "@/constants/config";
 import {
+  ADAPTATION_DESCRIPTIONS,
   ADAPTATION_ICONS,
   ADAPTATION_LABELS,
 } from "@/features/adaptation/catalog";
@@ -29,15 +30,12 @@ import {
   workoutSummary,
 } from "@/features/training/plan-utils";
 import { adaptationService } from "@/services/adaptation-service";
-import { api } from "@/services/api";
-import { coachService } from "@/services/coach-service";
 import { getErrorMessage } from "@/services/http-error";
 import { performanceService } from "@/services/performance-service";
 import { trainingService } from "@/services/training-service";
 import { useAuthStore } from "@/stores/auth-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { heroGradient, radius, spacing } from "@/theme";
-import type { HealthResponse } from "@/types/health";
 import type { DistanceLabel } from "@/types/performance";
 import {
   formatClock,
@@ -50,12 +48,12 @@ import {
 } from "@/utils/format";
 
 const RECORD_LABELS: Record<DistanceLabel, string> = {
-  ONE_K: "1K",
-  FIVE_K: "5K",
-  TEN_K: "10K",
-  HALF_MARATHON: "Half",
-  MARATHON: "Marathon",
-  OTHER: "Other",
+  ONE_K: tr("1K"),
+  FIVE_K: tr("5K"),
+  TEN_K: tr("10K"),
+  HALF_MARATHON: tr("Half"),
+  MARATHON: tr("Marathon"),
+  OTHER: tr("Other"),
 };
 
 export default function HomeScreen() {
@@ -63,7 +61,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const profile = useOnboardingStore((state) => state.data);
-  const firstName = user?.fullName.trim().split(/\s+/)[0] ?? "Runner";
+  const firstName = user?.fullName.trim().split(/\s+/)[0] ?? tr("Runner");
   const objectiveLabels = profile.objectives
     .map((value) => OBJECTIVE_OPTIONS.find((option) => option.value === value)?.label)
     .filter((label): label is string => Boolean(label));
@@ -75,16 +73,6 @@ export default function HomeScreen() {
     ? profile.experienceLevel.charAt(0) + profile.experienceLevel.slice(1).toLowerCase()
     : "—";
 
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: async () => {
-      const { data } = await api.get<HealthResponse>("/health");
-      return data;
-    },
-    retry: 1,
-    staleTime: 30_000,
-  });
-
   const planQuery = useQuery({
     queryKey: ["training-plan", "current"],
     queryFn: trainingService.current,
@@ -95,13 +83,6 @@ export default function HomeScreen() {
     queryKey: ["performance", "summary", "30D"],
     queryFn: () => performanceService.summary("30D"),
     staleTime: 20_000,
-    retry: false,
-  });
-
-  const coachStatusQuery = useQuery({
-    queryKey: ["coach", "status"],
-    queryFn: coachService.status,
-    staleTime: 60_000,
     retry: false,
   });
 
@@ -138,22 +119,6 @@ export default function HomeScreen() {
       plan.objectiveType)
     : null;
 
-  const backendOnline = health.data?.status === "UP";
-  const backendLabel = health.isPending
-    ? "Checking backend…"
-    : backendOnline
-      ? "Backend connected"
-      : "Backend unreachable";
-  const backendIcon = backendOnline
-    ? "checkmark-circle"
-    : health.isPending
-      ? "sync"
-      : "alert-circle";
-  const backendColor = backendOnline
-    ? theme.colors.primary
-    : health.isPending
-      ? theme.colors.onSurfaceVariant
-      : theme.colors.error;
   const insightColor =
     latestInsight?.tone === "WARNING"
       ? theme.colors.error
@@ -166,24 +131,24 @@ export default function HomeScreen() {
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
           <Text variant="labelMedium" style={{ color: theme.colors.primary, letterSpacing: 1.6 }}>
-            PACEPILOT AI
+            {tr("PACEPILOT AI")}
           </Text>
           <Text variant="headlineMedium" style={styles.greeting}>
             {getGreeting()}, {firstName}
           </Text>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {planObjectiveLabel
-              ? `Current objective · ${planObjectiveLabel}`
+              ? tr(`Current objective · ${planObjectiveLabel}`)
               : objectiveLabels[0]
-                ? `Goal · ${objectiveLabels[0]}`
-                : "Set your goal to begin"}
+                ? tr(`Goal · ${objectiveLabels[0]}`)
+                : tr("Set your goal to begin")}
           </Text>
         </View>
         <IconButton
           icon="account-circle-outline"
           size={34}
           onPress={() => router.push("/profile")}
-          accessibilityLabel="Open profile"
+          accessibilityLabel={tr("Open profile")}
         />
       </View>
 
@@ -194,21 +159,21 @@ export default function HomeScreen() {
         style={styles.hero}
       >
         <Text variant="labelSmall" style={styles.heroEyebrow}>
-          ADAPTIVE COACHING
+          {tr("ADAPTIVE COACHING")}
         </Text>
         <Text variant="headlineSmall" style={styles.heroTitle}>
           {plan && currentWeek
-            ? `Week ${currentWeek.weekNumber} of ${plan.totalWeeks}`
-            : "Your runner profile is ready"}
+            ? tr(`Week ${currentWeek.weekNumber} of ${plan.totalWeeks}`)
+            : tr("Your runner profile is ready")}
         </Text>
         <Text variant="bodyMedium" style={styles.heroBody}>
           {plan && currentWeek
-            ? `${PHASE_LABELS[currentWeek.phase]} · ${formatDistance(currentWeek.targetDistanceKm)} planned across ${currentWeek.targetSessions} sessions. ${
+            ? tr(`${PHASE_LABELS[currentWeek.phase]} · ${formatDistance(currentWeek.targetDistanceKm)} planned across ${currentWeek.targetSessions} sessions. ${
                 nextWorkout
                   ? `Next up: ${WORKOUT_LABELS[nextWorkout.workoutType]} on ${formatShortDate(nextWorkout.scheduledDate)}.`
                   : "Your plan is complete."
-              }`
-            : "PacePilot has your goals, personal records, availability and recovery baseline. Generate a real multi-week plan calculated from those values."}
+              }`)
+            : tr("Your goals and recovery are saved. Generate your plan whenever you're ready.")}
         </Text>
         <View style={styles.heroBadge}>
           <Ionicons
@@ -217,7 +182,7 @@ export default function HomeScreen() {
             color="#EFFFF7"
           />
           <Text variant="labelSmall" style={styles.heroBadgeText}>
-            {plan ? "Training plan active · Adaptive coaching on" : "Onboarding complete · Ready to plan"}
+            {plan ? tr("Training plan active · Adaptive coaching on") : tr("Onboarding complete · Ready to plan")}
           </Text>
         </View>
         <Button
@@ -228,50 +193,26 @@ export default function HomeScreen() {
           style={styles.heroButton}
           onPress={() => router.push("/training")}
         >
-          {plan ? "View training plan" : "Generate training plan"}
+          {plan ? tr("View training plan") : tr("Generate training plan")}
         </Button>
       </LinearGradient>
 
       <Card mode="elevated" style={styles.card}>
         <Card.Content style={styles.cardContent}>
-          <View style={styles.rowBetween}>
-            <View style={styles.row}>
-              <Ionicons name={backendIcon} size={20} color={backendColor} />
-              <Text variant="titleSmall">{backendLabel}</Text>
-            </View>
-            <Button
-              compact
-              mode="text"
-              onPress={() => void health.refetch()}
-              loading={health.isFetching}
-            >
-              Retry
-            </Button>
-          </View>
-          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-            {health.isError
-              ? getErrorMessage(health.error, "Cannot reach the API.")
-              : `API: ${API_URL}`}
-          </Text>
-        </Card.Content>
-      </Card>
-
-      <Card mode="elevated" style={styles.card}>
-        <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            RUNNER PROFILE
+            {tr("RUNNER PROFILE")}
           </Text>
-          <ProfileRow label="Experience" value={experienceLabel} />
+          <ProfileRow label={tr("Experience")} value={experienceLabel} />
           <ProfileRow
-            label="Training days"
+            label={tr("Training days")}
             value={
               trainingDaysLabel
-                ? `${trainingDaysLabel} · ${profile.trainingDaysPerWeek ?? trainingDaysLabel.split(",").length}/week`
+                ? tr(`${trainingDaysLabel} · ${profile.trainingDaysPerWeek ?? trainingDaysLabel.split(",").length}/week`)
                 : "—"
             }
           />
           <ProfileRow
-            label="Recovery"
+            label={tr("Recovery")}
             value={
               profile.recoveryStatus
                 ? profile.recoveryStatus.charAt(0) +
@@ -281,8 +222,8 @@ export default function HomeScreen() {
           />
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {objectiveLabels.length > 0
-              ? `Goals: ${objectiveLabels.join(", ")}`
-              : "No objectives saved."}
+              ? tr(`Goals: ${objectiveLabels.join(", ")}`)
+              : tr("No objectives saved.")}
           </Text>
         </Card.Content>
       </Card>
@@ -290,20 +231,20 @@ export default function HomeScreen() {
       <Card mode="elevated" style={styles.card}>
         <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            THIS WEEK
+            {tr("THIS WEEK")}
           </Text>
           <Text variant="titleMedium">
             {currentWeek
               ? weekContainsToday(currentWeek, today)
-                ? `Week ${currentWeek.weekNumber} · ${PHASE_LABELS[currentWeek.phase]}`
-                : `Week ${currentWeek.weekNumber} starts ${formatShortDate(currentWeek.startDate)}`
-              : "Weekly progress starts with your plan"}
+                ? tr(`Week ${currentWeek.weekNumber} · ${PHASE_LABELS[currentWeek.phase]}`)
+                : tr(`Week ${currentWeek.weekNumber} starts ${formatShortDate(currentWeek.startDate)}`)
+              : tr("Weekly progress starts with your plan")}
           </Text>
           <View style={styles.statsRow}>
-            <Stat label="Completed" value={currentWeek ? `${completedSessions}` : "—"} />
-            <Stat label="Planned" value={currentWeek ? `${plannedSessions}` : "—"} />
+            <Stat label={tr("Completed")} value={currentWeek ? `${completedSessions}` : "—"} />
+            <Stat label={tr("Planned")} value={currentWeek ? tr(`${plannedSessions}`) : "—"} />
             <Stat
-              label="Mileage"
+              label={tr("Mileage")}
               value={currentWeek ? formatDistance(currentWeek.targetDistanceKm) : "—"}
             />
           </View>
@@ -316,8 +257,8 @@ export default function HomeScreen() {
           ) : null}
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {currentWeek
-              ? "Completed counts come from persisted workout results; no placeholder metrics."
-              : "Generate a plan to see real weekly targets from your runner profile."}
+              ? tr("Your progress updates with every completed run.")
+              : tr("Generate a plan to see real weekly targets from your runner profile.")}
           </Text>
         </Card.Content>
       </Card>
@@ -326,29 +267,29 @@ export default function HomeScreen() {
         <Card.Content style={styles.cardContent}>
           <View style={styles.rowBetween}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              TODAY
+              {tr("TODAY")}
             </Text>
             <View style={[styles.badge, { backgroundColor: theme.colors.surfaceVariant }]}>
               <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
                 {todayWorkout
                   ? todayWorkout.workoutType === "REST_DAY"
-                    ? "Rest day"
-                    : `${PHASE_LABELS[todayWorkout.phase]} · Week ${todayWorkout.weekNumber}`
+                    ? tr("Rest day")
+                    : tr(`${PHASE_LABELS[todayWorkout.phase]} · Week ${todayWorkout.weekNumber}`)
                   : plan
-                    ? "Outside plan dates"
-                    : "No plan yet"}
+                    ? tr("Outside plan dates")
+                    : tr("No plan yet")}
               </Text>
             </View>
           </View>
           <Text variant="titleLarge">
-            {todayWorkout ? WORKOUT_LABELS[todayWorkout.workoutType] : "Nothing scheduled"}
+            {todayWorkout ? WORKOUT_LABELS[todayWorkout.workoutType] : tr("Nothing scheduled")}
           </Text>
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {todayWorkout
               ? todayWorkout.workoutType === "REST_DAY"
-                ? (todayWorkout.purpose ?? "Recovery and adaptation.")
+                ? (todayWorkout.purpose ?? tr("Recovery and adaptation."))
                 : workoutSummary(todayWorkout)
-              : "Your daily workout — type, distance, target pace and instructions — appears here once a training plan exists."}
+              : tr("Your workout appears here once your plan is ready.")}
           </Text>
           {todayWorkout && todayWorkout.workoutType !== "REST_DAY" ? (
             <View style={styles.actionRow}>
@@ -365,7 +306,7 @@ export default function HomeScreen() {
                       })
                 }
               >
-                {todayWorkout.status === "COMPLETED" ? "Review run" : "Start workout"}
+                {todayWorkout.status === "COMPLETED" ? tr("Review run") : tr("Start workout")}
               </Button>
               <Button
                 mode="outlined"
@@ -373,7 +314,7 @@ export default function HomeScreen() {
                 style={styles.flexButton}
                 onPress={() => router.push(`/workout/${todayWorkout.id}`)}
               >
-                Details
+                {tr("Details")}
               </Button>
             </View>
           ) : (
@@ -383,7 +324,7 @@ export default function HomeScreen() {
               style={styles.cardButton}
               onPress={() => router.push("/training")}
             >
-              {plan ? "Open training plan" : "Generate training plan"}
+              {plan ? tr("Open training plan") : tr("Generate training plan")}
             </Button>
           )}
         </Card.Content>
@@ -401,7 +342,7 @@ export default function HomeScreen() {
             </View>
             <View style={styles.nextText}>
               <Text variant="labelSmall" style={styles.eyebrow}>
-                NEXT SESSION · {formatShortDate(nextWorkout.scheduledDate).toUpperCase()}
+                {tr(`NEXT SESSION · ${formatShortDate(nextWorkout.scheduledDate).toUpperCase()}`)}
               </Text>
               <Text variant="titleMedium">{WORKOUT_LABELS[nextWorkout.workoutType]}</Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -416,20 +357,20 @@ export default function HomeScreen() {
       <Card mode="elevated" style={styles.card}>
         <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            PERFORMANCE · 30 DAYS
+            {tr("PERFORMANCE · 30 DAYS")}
           </Text>
           {performanceQuery.isPending ? (
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Calculating your real training metrics…
+              {tr("Calculating your progress…")}
             </Text>
           ) : performanceQuery.isError ? (
             <>
-              <Text variant="titleSmall">Performance is unavailable</Text>
+              <Text variant="titleSmall">{tr("Performance is unavailable")}</Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {getErrorMessage(performanceQuery.error, "Could not load performance data.")}
+                {getErrorMessage(performanceQuery.error, tr("Could not load performance data."))}
               </Text>
               <Button compact mode="text" onPress={() => void performanceQuery.refetch()}>
-                Retry
+                {tr("Retry")}
               </Button>
             </>
           ) : performance ? (
@@ -437,8 +378,8 @@ export default function HomeScreen() {
               <View style={styles.rowBetween}>
                 <Text variant="titleMedium">
                   {performance.runCount > 0
-                    ? `${performance.runCount} run${performance.runCount === 1 ? "" : "s"} · ${formatDistance(performance.totalDistanceKm)}`
-                    : "No runs in this period"}
+                    ? tr(`${performance.runCount} run${performance.runCount === 1 ? "" : "s"} · ${formatDistance(performance.totalDistanceKm)}`)
+                    : tr("No runs in this period")}
                 </Text>
                 <Ionicons
                   name="stats-chart-outline"
@@ -447,17 +388,17 @@ export default function HomeScreen() {
                 />
               </View>
               <View style={styles.statsRow}>
-                <Stat label="Avg pace" value={formatPace(performance.avgPaceSecPerKm)} />
+                <Stat label={tr("Avg pace")} value={formatPace(performance.avgPaceSecPerKm)} />
                 <Stat
-                  label="Recovery"
+                  label={tr("Recovery")}
                   value={
                     performance.avgRecovery == null
                       ? "—"
-                      : `${performance.avgRecovery}/10`
+                      : tr(`${performance.avgRecovery}/10`)
                   }
                 />
                 <Stat
-                  label="Consistency"
+                  label={tr("Regularity")}
                   value={
                     performance.consistencyPct == null
                       ? "—"
@@ -490,7 +431,7 @@ export default function HomeScreen() {
                 style={styles.cardButton}
                 onPress={() => router.push("/progress")}
               >
-                Open progress
+                {tr("Open progress")}
               </Button>
             </>
           ) : null}
@@ -501,7 +442,7 @@ export default function HomeScreen() {
         <Card mode="elevated" style={styles.card}>
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              PERSONAL RECORDS
+              {tr("PERSONAL RECORDS")}
             </Text>
             {records.map((record) => (
               <View key={record.id} style={styles.rowBetween}>
@@ -517,7 +458,7 @@ export default function HomeScreen() {
               style={styles.cardButton}
               onPress={() => router.push("/progress")}
             >
-              All records
+              {tr("All records")}
             </Button>
           </Card.Content>
         </Card>
@@ -526,7 +467,7 @@ export default function HomeScreen() {
       <Card mode="elevated" style={styles.card}>
         <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            ADAPTIVE TRAINING
+            {tr("ADAPTIVE TRAINING")}
           </Text>
           {latestAdaptation ? (
             <>
@@ -537,28 +478,22 @@ export default function HomeScreen() {
                   color={theme.colors.primary}
                 />
                 <Text variant="titleMedium">
-                  {ADAPTATION_LABELS[latestAdaptation.decision]}
+                  {tr(ADAPTATION_LABELS[latestAdaptation.decision])}
                 </Text>
               </View>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {latestAdaptation.reason}
+                {tr(ADAPTATION_DESCRIPTIONS[latestAdaptation.decision])}
               </Text>
-              {latestAdaptation.parametersChanged.length > 0 ? (
-                <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {latestAdaptation.parametersChanged.length} planned parameter
-                  {latestAdaptation.parametersChanged.length === 1 ? "" : "s"} updated.
-                </Text>
-              ) : null}
             </>
           ) : (
             <>
               <Text variant="titleMedium">
-                {plan ? "Plan is being monitored" : "Adaptation starts with a plan"}
+                {plan ? tr("Plan is being monitored") : tr("Adaptation starts with a plan")}
               </Text>
               <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
                 {plan
-                  ? "Open Training to run an adaptation review from your latest recovery feedback."
-                  : "Generate a plan, then recorded runs and recovery feedback drive deterministic plan adjustments."}
+                  ? tr("Your training adapts from your recent runs and recovery.")
+                  : tr("Generate a plan to start adapting your training.")}
               </Text>
             </>
           )}
@@ -568,7 +503,7 @@ export default function HomeScreen() {
             style={styles.cardButton}
             onPress={() => router.push("/training")}
           >
-            {plan ? "Review adaptation" : "Open training"}
+            {plan ? tr("Review adaptation") : tr("Open training")}
           </Button>
         </Card.Content>
       </Card>
@@ -580,17 +515,11 @@ export default function HomeScreen() {
           </View>
           <View style={styles.nextText}>
             <Text variant="labelSmall" style={styles.eyebrow}>
-              AI COACH
+              {tr("AI COACH")}
             </Text>
-            <Text variant="titleMedium">
-              {coachStatusQuery.data?.configured
-                ? "Ask about your real training"
-                : "Coach setup required"}
-            </Text>
+            <Text variant="titleMedium">{tr("Ask about your real training")}</Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              {coachStatusQuery.data?.configured
-                ? "Profile, plan, runs, recovery and trends available through backend tools."
-                : "Start the local open-source AI service to enable coaching."}
+              {tr("Your coach knows your plan, runs and recovery.")}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={theme.colors.onSurfaceVariant} />

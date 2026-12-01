@@ -1,5 +1,6 @@
 package com.pacepilot.coach.llm;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pacepilot.coach.CoachNotConfiguredException;
@@ -39,55 +40,77 @@ public class OpenAiCoachClient implements CoachLlmClient {
                                         List<LlmToolDefinition> tools) {
         if (!properties.isConfigured()) {
             throw new CoachNotConfiguredException(
-                "AI coach is not configured. Start the local Ollama service or set OPENAI_API_KEY.");
+                "AI coach is not configured. Set GROQ_API_KEY and restart the backend.");
         }
 
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("model", properties.getModel());
         request.put("messages", messages);
         request.put("temperature", properties.getTemperature());
+        request.put("max_tokens", properties.getMaxTokens());
         if (tools != null && !tools.isEmpty()) {
             request.put("tools", tools.stream().map(this::toToolPayload).toList());
         }
 
+        String requestBody;
         try {
-            String raw = restClient.post()
-                .uri(baseUrl() + "/chat/completions")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.getApiKey())
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .body(String.class);
-            return parse(raw);
-        } catch (RestClientResponseException exception) {
-            int status = exception.getStatusCode().value();
-            log.warn("AI provider request failed with status {}", status);
-            if (status == 401 || status == 403) {
-                throw new CoachUnavailableException(
-                    "The AI provider rejected the credentials. Check OPENAI_API_KEY and "
-                        + "OPENAI_BASE_URL.");
-            }
-            if (status == 404) {
-                throw new CoachUnavailableException(
-                    "The local AI model is not ready yet. Wait for ollama-init to finish, then retry.");
-            }
-            if (status == 429) {
-                throw new CoachUnavailableException(
-                    "The AI provider is rate limiting requests. Try again shortly.");
-            }
-            throw new CoachUnavailableException(
-                "The AI provider returned HTTP " + status + ".", exception);
-        } catch (ResourceAccessException exception) {
-            throw new CoachUnavailableException(
-                "The AI provider is unreachable. Check that Ollama is running and "
-                    + "OPENAI_BASE_URL is correct.",
-                exception);
-        } catch (CoachUnavailableException exception) {
-            throw exception;
-        } catch (RuntimeException exception) {
-            throw new CoachUnavailableException("The AI provider response could not be read.",
+            requestBody = objectMapper.writeValueAsString(request);
+        } catch (JsonProcessingException exception) {
+            throw new CoachUnavailableException("The AI provider request could not be serialized.",
                 exception);
         }
+
+        for (int attempt = 1; attempt <= 6; attempt++) {
+            try {
+                return parse(callProvider(requestBody));
+            } catch (RestClientResponseException exception) {
+                int status = exception.getStatusCode().value();
+                log.warn("AI provider request failed with status {} body {}", status,
+                    exception.getResponseBodyAsString());
+                if (status == 429 && attempt < 6) {
+                    try {
+                        Thread.sleep(15000L);
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                    }
+                    continue;
+                }
+                if (status == 401 || status == 403) {
+                    throw new CoachUnavailableException(
+                        "Groq rejected the credentials. Check GROQ_API_KEY and restart the backend.");
+                }
+                if (status == 404) {
+                    throw new CoachUnavailableException(
+                        "The configured Groq model is unavailable. Check GROQ_MODEL and retry.");
+                }
+                if (status == 429) {
+                    throw new CoachUnavailableException(
+                        "Groq is rate limiting requests. Try again shortly.");
+                }
+                throw new CoachUnavailableException(
+                    "Groq returned HTTP " + status + ".", exception);
+            } catch (ResourceAccessException exception) {
+                throw new CoachUnavailableException(
+                    "Groq is unreachable. Check network access and GROQ_BASE_URL.",
+                    exception);
+            } catch (CoachUnavailableException exception) {
+                throw exception;
+            } catch (RuntimeException exception) {
+                throw new CoachUnavailableException("The AI provider response could not be read.",
+                    exception);
+            }
+        }
+        throw new CoachUnavailableException("The AI provider could not be reached.");
+    }
+
+    private String callProvider(String requestBody) {
+        return restClient.post()
+            .uri(baseUrl() + "/chat/completions")
+            .header(HttpHeaders.AUTHORIZATION, "Bearer " + properties.getApiKey())
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(requestBody)
+            .retrieve()
+            .body(String.class);
     }
 
     private Map<String, Object> toToolPayload(LlmToolDefinition tool) {
@@ -143,7 +166,7 @@ public class OpenAiCoachClient implements CoachLlmClient {
     private String baseUrl() {
         String baseUrl = properties.getBaseUrl();
         if (baseUrl == null || baseUrl.isBlank()) {
-            return "https://api.openai.com/v1";
+            return "https://api.groq.com/openai/v1";
         }
         return baseUrl.endsWith("/")
             ? baseUrl.substring(0, baseUrl.length() - 1)

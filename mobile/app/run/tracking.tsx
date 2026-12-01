@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -343,9 +344,9 @@ export default function RunTrackingScreen() {
 
   function confirmDiscard() {
     Alert.alert("Discard this run?", "Recorded GPS data for this run will be deleted.", [
-      { text: "Cancel", style: "cancel" },
+      { text: tr("Cancel"), style: "cancel" },
       {
-        text: "Discard",
+        text: tr("Discard"),
         style: "destructive",
         onPress: () => {
           if (!user) {
@@ -370,7 +371,7 @@ export default function RunTrackingScreen() {
     if (current.distanceKm < 0.01 || current.points.length < 2) {
       Alert.alert("No distance recorded", "Wait for a GPS signal or discard this run.", [
         { text: "Keep running", style: "cancel" },
-        { text: "Discard", style: "destructive", onPress: confirmDiscard },
+        { text: tr("Discard"), style: "destructive", onPress: confirmDiscard },
       ]);
       return;
     }
@@ -506,7 +507,7 @@ export default function RunTrackingScreen() {
           style={styles.primaryButton}
           contentStyle={styles.primaryButtonContent}
         >
-          Start GPS run
+          {tr("Start GPS run")}
         </Button>
         <Button mode="text" onPress={() => router.push("/run/manual")}>
           Log a workout manually
@@ -624,7 +625,7 @@ export default function RunTrackingScreen() {
         </Button>
       </View>
       <Button mode="text" textColor={theme.colors.error} onPress={confirmDiscard}>
-        Discard run
+        {tr("Discard run")}
       </Button>
     </Screen>
   );
@@ -633,7 +634,7 @@ export default function RunTrackingScreen() {
 function Header({ title, onBack }: { title: string; onBack: () => void }) {
   return (
     <View style={styles.headerRow}>
-      <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel="Go back" />
+      <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel={tr("Go back")} />
       <Text variant="titleMedium" style={styles.headerTitle}>
         {title}
       </Text>

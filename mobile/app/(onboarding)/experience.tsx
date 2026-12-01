@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -135,8 +136,8 @@ export default function ExperienceScreen() {
   return (
     <OnboardingShell
       step={3}
-      title="Your running background"
-      subtitle="These numbers set your starting volume and pace. Use your real habits, even if they feel modest."
+      title={tr("Your running background")}
+      subtitle={tr("These numbers set your starting volume and pace. Use your real habits, even if they feel modest.")}
       onBack={goBack}
       onNext={() => void onNext()}
       nextLoading={loading || saving}
@@ -161,7 +162,7 @@ export default function ExperienceScreen() {
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextInput
-            label="Running for (months)"
+            label={tr("Running for (months)")}
             mode="outlined"
             value={data.experienceMonths === null ? "" : String(data.experienceMonths)}
             onChangeText={(value) => update({ experienceMonths: toInteger(value) })}
@@ -175,7 +176,7 @@ export default function ExperienceScreen() {
         </View>
         <View style={styles.flex}>
           <TextInput
-            label="Runs per week"
+            label={tr("Runs per week")}
             mode="outlined"
             value={data.weeklyFrequency === null ? "" : String(data.weeklyFrequency)}
             onChangeText={(value) => update({ weeklyFrequency: toInteger(value) })}
@@ -192,7 +193,7 @@ export default function ExperienceScreen() {
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextInput
-            label="Weekly distance (km)"
+            label={tr("Weekly distance (km)")}
             mode="outlined"
             value={
               data.avgWeeklyDistanceKm === null ? "" : String(data.avgWeeklyDistanceKm)
@@ -205,7 +206,7 @@ export default function ExperienceScreen() {
         </View>
         <View style={styles.flex}>
           <TextInput
-            label="Comfortable run (km)"
+            label={tr("Comfortable run (km)")}
             mode="outlined"
             value={
               data.comfortableDistanceKm === null
@@ -229,9 +230,9 @@ export default function ExperienceScreen() {
       >
         <View style={styles.rowBetween}>
           <View style={styles.flex}>
-            <Text variant="titleSmall">Personal bests (optional)</Text>
+            <Text variant="titleSmall">{tr("Personal bests (optional)")}</Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Only add times you have actually run.
+              {tr("Only add times you have actually run.")}
             </Text>
           </View>
           <IconButton
@@ -239,7 +240,7 @@ export default function ExperienceScreen() {
             mode="contained-tonal"
             onPress={addRecord}
             disabled={data.personalRecords.length >= DISTANCE_OPTIONS.length}
-            accessibilityLabel="Add a personal record"
+            accessibilityLabel={tr("Add a personal record")}
           />
         </View>
 
@@ -269,7 +270,7 @@ export default function ExperienceScreen() {
                 disabledValues={usedByOthers}
               />
               <DurationInput
-                label="Time"
+                label={tr("Time")}
                 value={record.timeSeconds > 0 ? record.timeSeconds : null}
                 onChange={(seconds) =>
                   updateRecord(index, { timeSeconds: seconds ?? 0 })

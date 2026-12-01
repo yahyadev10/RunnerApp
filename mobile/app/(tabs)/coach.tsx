@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { tr } from "@/i18n";
+import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -23,7 +24,7 @@ import {
 
 import { Screen } from "@/components/layout/Screen";
 import { coachService } from "@/services/coach-service";
-import { getErrorMessage } from "@/services/http-error";
+import { useLanguageStore } from "@/stores/language-store";
 import { radius, spacing } from "@/theme";
 import type {
   CoachChatResponse,
@@ -32,13 +33,6 @@ import type {
   CoachMessage,
 } from "@/types/coach";
 
-const SUGGESTIONS = [
-  "How is my training going?",
-  "What should I focus on this week?",
-  "Review my latest run",
-  "Am I recovering well?",
-];
-
 export default function CoachScreen() {
   const theme = useTheme();
   const queryClient = useQueryClient();
@@ -46,10 +40,24 @@ export default function CoachScreen() {
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<CoachMessage[]>([]);
   const [conversationId, setConversationId] = useState<string | undefined>();
-  const [conversationTitle, setConversationTitle] = useState("New conversation");
-  const [language, setLanguage] = useState<CoachLanguage>("en");
+  const [conversationTitle, setConversationTitle] = useState(tr("New conversation"));
+  const appLanguage = useLanguageStore((state) => state.language);
+  const [language, setLanguage] = useState<CoachLanguage>(
+    appLanguage === "fr" ? "fr" : "en",
+  );
   const [historyOpen, setHistoryOpen] = useState(false);
   const [failedMessage, setFailedMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLanguage(appLanguage === "fr" ? "fr" : "en");
+  }, [appLanguage]);
+
+  const suggestions = [
+    tr("How is my training going?"),
+    tr("What should I focus on this week?"),
+    tr("Review my latest run"),
+    tr("Am I recovering well?"),
+  ];
 
   const statusQuery = useQuery({
     queryKey: ["coach", "status"],
@@ -118,7 +126,7 @@ export default function CoachScreen() {
 
   function startNewChat() {
     setConversationId(undefined);
-    setConversationTitle("New conversation");
+    setConversationTitle(tr("New conversation"));
     setMessages([]);
     setDraft("");
     setFailedMessage(null);
@@ -127,7 +135,7 @@ export default function CoachScreen() {
 
   function openConversation(conversation: CoachConversation) {
     setConversationId(conversation.id);
-    setConversationTitle(conversation.title ?? "Conversation");
+    setConversationTitle(conversation.title ?? tr("Conversation"));
     setLanguage(conversation.language);
     setMessages(conversation.messages);
     setFailedMessage(null);
@@ -147,7 +155,7 @@ export default function CoachScreen() {
       >
         <View style={styles.header}>
           <View style={styles.headerText}>
-            <Text variant="headlineSmall">AI running coach</Text>
+            <Text variant="headlineSmall">{tr("AI running coach")}</Text>
             <Text
               variant="bodySmall"
               style={{ color: theme.colors.onSurfaceVariant }}
@@ -159,14 +167,14 @@ export default function CoachScreen() {
           <IconButton
             icon="history"
             mode="contained-tonal"
-            accessibilityLabel="Conversation history"
+            accessibilityLabel={tr("Conversation history")}
             onPress={openHistory}
             disabled={!configured}
           />
           <IconButton
             icon="create-outline"
             mode="contained-tonal"
-            accessibilityLabel="New conversation"
+            accessibilityLabel={tr("New conversation")}
             onPress={startNewChat}
           />
         </View>
@@ -175,7 +183,7 @@ export default function CoachScreen() {
           <View style={styles.center}>
             <ActivityIndicator size="large" />
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              Checking coach availability…
+              {tr("Checking coach availability…")}
             </Text>
           </View>
         ) : null}
@@ -183,12 +191,12 @@ export default function CoachScreen() {
         {statusQuery.isError ? (
           <Card mode="elevated" style={styles.card}>
             <Card.Content style={styles.cardContent}>
-              <Text variant="titleMedium">Unable to reach the coach</Text>
+              <Text variant="titleMedium">{tr("Unable to reach the coach")}</Text>
               <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                {getErrorMessage(statusQuery.error, "The coach API is unreachable.")}
+                {tr("The coach is unavailable for the moment.")}
               </Text>
               <Button mode="contained" onPress={() => void statusQuery.refetch()}>
-                Retry
+                {tr("Retry")}
               </Button>
             </Card.Content>
           </Card>
@@ -201,20 +209,15 @@ export default function CoachScreen() {
                 <View style={styles.configIcon}>
                   <Ionicons name="key-outline" size={24} color={theme.colors.primary} />
                 </View>
-                <Text variant="titleMedium">Coach setup required</Text>
+                <Text variant="titleMedium">{tr("Preparing your coach…")}</Text>
                 <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {statusQuery.data.message}
+                  {tr("Your coach will be ready shortly.")}
                 </Text>
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  Start the local Ollama service, then restart the backend. The open-source
-                  model runs on your machine and no API key is required.
+                  {tr("Your plan, runs and recovery stay available here.")}
                 </Text>
               </Card.Content>
             </Card>
-            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Your plan, workouts, recovery and performance stay fully available without the
-              AI coach.
-            </Text>
           </View>
         ) : null}
 
@@ -239,9 +242,6 @@ export default function CoachScreen() {
                   FR
                 </Button>
               </View>
-              <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                {statusQuery.data?.model}
-              </Text>
             </View>
 
             <FlatList
@@ -264,16 +264,15 @@ export default function CoachScreen() {
                       color={theme.colors.primary}
                     />
                   </View>
-                  <Text variant="titleMedium">Ask about your real training</Text>
+                  <Text variant="titleMedium">{tr("Ask about your real training")}</Text>
                   <Text
                     variant="bodyMedium"
                     style={[styles.centerText, { color: theme.colors.onSurfaceVariant }]}
                   >
-                    The coach reads your profile, plan, completed workouts, recovery feedback
-                    and performance trends through backend tools.
+                    {tr("Your coach knows your goals, plan, runs and recovery.")}
                   </Text>
                   <View style={styles.suggestions}>
-                    {SUGGESTIONS.map((suggestion) => (
+                    {suggestions.map((suggestion) => (
                       <Pressable
                         key={suggestion}
                         accessibilityRole="button"
@@ -297,7 +296,7 @@ export default function CoachScreen() {
                   <View style={styles.thinking}>
                     <ActivityIndicator size="small" />
                     <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                      Coach is checking your training data. Local CPU replies can take up to a minute.
+                      {tr("The coach is reviewing your training…")}
                     </Text>
                   </View>
                 ) : null
@@ -316,10 +315,10 @@ export default function CoachScreen() {
                   variant="bodySmall"
                   style={[styles.errorText, { color: theme.colors.onErrorContainer }]}
                 >
-                  {getErrorMessage(chatMutation.error, "The coach could not answer.")}
+                  {tr("The coach could not answer. Please try again.")}
                 </Text>
                 <Button compact mode="text" onPress={retry}>
-                  Retry
+                  {tr("Retry")}
                 </Button>
               </View>
             ) : null}
@@ -338,7 +337,7 @@ export default function CoachScreen() {
                 value={draft}
                 onChangeText={setDraft}
                 placeholder={
-                  language === "fr" ? "Posez votre question…" : "Ask your coach…"
+                  language === "fr" ? tr("Posez votre question…") : tr("Ask your coach…")
                 }
                 multiline
                 maxLength={4000}
@@ -350,7 +349,7 @@ export default function CoachScreen() {
               <IconButton
                 icon="send"
                 mode="contained"
-                accessibilityLabel="Send message"
+                accessibilityLabel={tr("Send message")}
                 disabled={!draft.trim() || chatMutation.isPending}
                 onPress={() => submit(draft)}
               />
@@ -359,7 +358,7 @@ export default function CoachScreen() {
               variant="bodySmall"
               style={[styles.disclaimer, { color: theme.colors.onSurfaceVariant }]}
             >
-              Coaching guidance, not medical advice. Persistent pain needs professional care.
+              {tr("Coaching guidance, not medical advice. Persistent pain needs professional care.")}
             </Text>
           </View>
         ) : null}
@@ -375,10 +374,10 @@ export default function CoachScreen() {
           ]}
         >
           <View style={styles.modalHeader}>
-            <Text variant="titleLarge">Conversations</Text>
+            <Text variant="titleLarge">{tr("Conversations")}</Text>
             <IconButton
               icon="close"
-              accessibilityLabel="Close history"
+              accessibilityLabel={tr("Close history")}
               onPress={() => setHistoryOpen(false)}
             />
           </View>
@@ -388,7 +387,7 @@ export default function CoachScreen() {
             </View>
           ) : historyQuery.isError ? (
             <Text variant="bodyMedium" style={{ color: theme.colors.error }}>
-              {getErrorMessage(historyQuery.error, "Could not load conversations.")}
+              {tr("Could not load conversations.")}
             </Text>
           ) : (
             <FlatList
@@ -397,7 +396,7 @@ export default function CoachScreen() {
               style={styles.historyList}
               ListEmptyComponent={
                 <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                  No conversations yet.
+                  {tr("No conversations yet.")}
                 </Text>
               }
               renderItem={({ item }) => (
@@ -419,7 +418,7 @@ export default function CoachScreen() {
                 >
                   <View style={styles.historyText}>
                     <Text variant="titleSmall" numberOfLines={2}>
-                      {item.title ?? "Conversation"}
+                      {item.title ?? tr("Conversation")}
                     </Text>
                     <Text
                       variant="bodySmall"
@@ -438,7 +437,7 @@ export default function CoachScreen() {
             />
           )}
           <Button mode="contained-tonal" icon="plus" onPress={startNewChat}>
-            New conversation
+            {tr("New conversation")}
           </Button>
         </Modal>
       </Portal>

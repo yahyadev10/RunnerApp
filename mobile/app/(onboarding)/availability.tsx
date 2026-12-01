@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -63,9 +64,9 @@ export default function AvailabilityScreen() {
       data.trainingDaysPerWeek !== null &&
       data.preferredTrainingDays.length !== data.trainingDaysPerWeek
     ) {
-      next.preferredDays = `Select exactly ${data.trainingDaysPerWeek} day${
+      next.preferredDays = tr(`Select exactly ${data.trainingDaysPerWeek} day${
         data.trainingDaysPerWeek === 1 ? "" : "s"
-      }, or change the weekly number.`;
+      }, or change the weekly number.`);
     }
     if (
       data.maxSessionMinutes === null ||
@@ -103,23 +104,23 @@ export default function AvailabilityScreen() {
 
   const restLabel =
     data.restDays.length === 0
-      ? "No rest day selected."
-      : `Rest days: ${DAY_OPTIONS.filter((day) => data.restDays.includes(day.value))
+      ? tr("No rest day selected.")
+      : tr(`Rest days: ${DAY_OPTIONS.filter((day) => data.restDays.includes(day.value))
           .map((day) => day.label)
-          .join(", ")}`;
+          .join(", ")}`);
 
   return (
     <OnboardingShell
       step={4}
-      title="When can you train?"
-      subtitle="Your plan will only schedule sessions you can realistically complete. Rest days are the remaining weekdays."
+      title={tr("When can you train?")}
+      subtitle={tr("Your plan will only schedule sessions you can realistically complete. Rest days are the remaining weekdays.")}
       onBack={goBack}
       onNext={() => void onNext()}
       nextLoading={loading || saving}
       error={storeError}
     >
       <View style={styles.section}>
-        <Text variant="titleSmall">Training days per week</Text>
+        <Text variant="titleSmall">{tr("Training days per week")}</Text>
         <ChoiceChips<string>
           options={DAY_COUNT_OPTIONS}
           selected={data.trainingDaysPerWeek === null ? [] : [String(data.trainingDaysPerWeek)]}
@@ -129,7 +130,7 @@ export default function AvailabilityScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text variant="titleSmall">Preferred training days</Text>
+        <Text variant="titleSmall">{tr("Preferred training days")}</Text>
         <ChoiceChips<DayOfWeek>
           options={DAY_OPTIONS}
           selected={data.preferredTrainingDays}
@@ -145,7 +146,7 @@ export default function AvailabilityScreen() {
 
       <View style={styles.section}>
         <TextInput
-          label="Maximum session duration (minutes)"
+          label={tr("Maximum session duration (minutes)")}
           mode="outlined"
           value={
             data.maxSessionMinutes === null ? "" : String(data.maxSessionMinutes)
@@ -159,7 +160,7 @@ export default function AvailabilityScreen() {
         {errors.maxSession ? (
           <HelperText type="error">{errors.maxSession}</HelperText>
         ) : (
-          <HelperText type="info">Between 10 and 360 minutes.</HelperText>
+          <HelperText type="info">{tr("Between 10 and 360 minutes.")}</HelperText>
         )}
       </View>
 

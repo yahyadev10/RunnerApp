@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -82,16 +83,16 @@ export default function AssessmentScreen() {
   return (
     <OnboardingShell
       step={5}
-      title="How do you feel right now?"
-      subtitle="Honest recovery data keeps your first weeks safe and realistic. You can update this after every run."
+      title={tr("How do you feel right now?")}
+      subtitle={tr("Honest recovery data keeps your first weeks safe and realistic. You can update this after every run.")}
       onBack={goBack}
       onNext={() => void onFinish()}
-      nextLabel="Create my profile"
+      nextLabel={tr("Create my profile")}
       nextLoading={completing}
       error={storeError}
     >
       <View style={styles.section}>
-        <Text variant="titleSmall">Current fatigue (1 = fresh, 10 = exhausted)</Text>
+        <Text variant="titleSmall">{tr("Current fatigue (1 = fresh, 10 = exhausted)")}</Text>
         <ChoiceChips<string>
           options={FATIGUE_OPTIONS}
           selected={data.fatigueLevel === null ? [] : [String(data.fatigueLevel)]}
@@ -101,7 +102,7 @@ export default function AssessmentScreen() {
       </View>
 
       <View style={styles.section}>
-        <Text variant="titleSmall">Recovery status</Text>
+        <Text variant="titleSmall">{tr("Recovery status")}</Text>
         <View style={styles.list}>
           {RECOVERY_OPTIONS.map((option) => (
             <OptionCard
@@ -118,7 +119,7 @@ export default function AssessmentScreen() {
       </View>
 
       <TextInput
-        label="Previous injuries (optional)"
+        label={tr("Previous injuries (optional)")}
         mode="outlined"
         value={data.injuries ?? ""}
         onChangeText={(value) => update({ injuries: value })}
@@ -129,7 +130,7 @@ export default function AssessmentScreen() {
       />
 
       <TextInput
-        label="Current pain or discomfort (optional)"
+        label={tr("Current pain or discomfort (optional)")}
         mode="outlined"
         value={data.currentPain ?? ""}
         onChangeText={(value) => update({ currentPain: value })}
@@ -140,7 +141,7 @@ export default function AssessmentScreen() {
       />
 
       <TextInput
-        label="Average sleep (hours, optional)"
+        label={tr("Average sleep (hours, optional)")}
         mode="outlined"
         value={data.sleepHours === null ? "" : String(data.sleepHours)}
         onChangeText={(value) => update({ sleepHours: toDecimal(value) })}

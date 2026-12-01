@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, type ComponentProps } from "react";
 import { AppState } from "react-native";
 import { Redirect, Tabs } from "expo-router";
@@ -92,11 +93,11 @@ export default function TabsLayout() {
         },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: "Home" }} />
-      <Tabs.Screen name="training" options={{ title: "Training" }} />
-      <Tabs.Screen name="run" options={{ title: "Run" }} />
-      <Tabs.Screen name="progress" options={{ title: "Progress" }} />
-      <Tabs.Screen name="coach" options={{ title: "Coach" }} />
+      <Tabs.Screen name="index" options={{ title: tr("Home") }} />
+      <Tabs.Screen name="training" options={{ title: tr("Training") }} />
+      <Tabs.Screen name="run" options={{ title: tr("Run") }} />
+      <Tabs.Screen name="progress" options={{ title: tr("Progress") }} />
+      <Tabs.Screen name="coach" options={{ title: tr("Coach") }} />
     </Tabs>
   );
 }

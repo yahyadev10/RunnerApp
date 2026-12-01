@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "@tanstack/react-query";
@@ -41,20 +42,20 @@ import {
 } from "@/utils/format";
 
 const RANGE_OPTIONS: { value: PerformanceRange; label: string }[] = [
-  { value: "7D", label: "7 days" },
-  { value: "30D", label: "30 days" },
-  { value: "3M", label: "3 months" },
-  { value: "6M", label: "6 months" },
-  { value: "ALL", label: "All time" },
+  { value: "7D", label: tr("7 days") },
+  { value: "30D", label: tr("30 days") },
+  { value: "3M", label: tr("3 months") },
+  { value: "6M", label: tr("6 months") },
+  { value: "ALL", label: tr("All time") },
 ];
 
 const RECORD_LABELS: Record<DistanceLabel, string> = {
-  ONE_K: "1K",
-  FIVE_K: "5K",
-  TEN_K: "10K",
-  HALF_MARATHON: "Half marathon",
-  MARATHON: "Marathon",
-  OTHER: "Other",
+  ONE_K: tr("1K"),
+  FIVE_K: tr("5K"),
+  TEN_K: tr("10K"),
+  HALF_MARATHON: tr("Half marathon"),
+  MARATHON: tr("Marathon"),
+  OTHER: tr("Other"),
 };
 
 export default function ProgressScreen() {
@@ -99,7 +100,7 @@ export default function ProgressScreen() {
         <View style={styles.loading}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-            Calculating performance from your recorded runs…
+            {tr("Calculating performance from your recorded runs…")}
           </Text>
         </View>
       </Screen>
@@ -110,16 +111,16 @@ export default function ProgressScreen() {
     return (
       <Screen>
         <Text variant="headlineSmall" style={styles.title}>
-          Progress
+          {tr("Progress")}
         </Text>
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
-            <Text variant="titleMedium">Unable to load performance</Text>
+            <Text variant="titleMedium">{tr("Unable to load performance")}</Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              {getErrorMessage(summaryQuery.error, "The performance API is unreachable.")}
+              {getErrorMessage(summaryQuery.error, tr("We couldn't load your progress. Please try again."))}
             </Text>
             <Button mode="contained" onPress={refetch}>
-              Retry
+              {tr("Retry")}
             </Button>
           </Card.Content>
         </Card>
@@ -141,7 +142,7 @@ export default function ProgressScreen() {
       <View style={styles.headerRow}>
         <View style={styles.headerText}>
           <Text variant="headlineSmall" style={styles.title}>
-            Progress
+            {tr("Progress")}
           </Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
             {formatDateRange(summary.from, summary.to)}
@@ -151,7 +152,7 @@ export default function ProgressScreen() {
           icon="refresh"
           onPress={refetch}
           loading={summaryQuery.isFetching || trendsQuery.isFetching}
-          accessibilityLabel="Refresh performance"
+          accessibilityLabel={tr("Refresh performance")}
         />
       </View>
 
@@ -176,15 +177,15 @@ export default function ProgressScreen() {
         style={styles.hero}
       >
         <Text variant="labelSmall" style={styles.heroEyebrow}>
-          DISTANCE IN SELECTED PERIOD
+          {tr("DISTANCE IN SELECTED PERIOD")}
         </Text>
         <Text variant="displaySmall" style={styles.heroValue}>
           {summary.totalDistanceKm.toFixed(1)} km
         </Text>
         <View style={styles.heroRow}>
-          <HeroMetric label="Runs" value={`${summary.runCount}`} />
-          <HeroMetric label="Avg pace" value={formatPace(summary.avgPaceSecPerKm)} />
-          <HeroMetric label="Longest" value={formatDistance(summary.longestRunKm)} />
+          <HeroMetric label={tr("Runs")} value={`${summary.runCount}`} />
+          <HeroMetric label={tr("Avg pace")} value={formatPace(summary.avgPaceSecPerKm)} />
+          <HeroMetric label={tr("Longest")} value={formatDistance(summary.longestRunKm)} />
         </View>
         {summary.previousPeriod.runCount > 0 ? (
           <View style={styles.heroBadge}>
@@ -209,7 +210,7 @@ export default function ProgressScreen() {
         <Card mode="elevated" style={styles.flexCard}>
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              THIS WEEK
+              {tr("THIS WEEK")}
             </Text>
             <Text variant="headlineSmall">{formatDistance(summary.currentWeekDistanceKm)}</Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -220,7 +221,7 @@ export default function ProgressScreen() {
         <Card mode="elevated" style={styles.flexCard}>
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              TRAINING TIME
+              {tr("TRAINING TIME")}
             </Text>
             <Text variant="headlineSmall">{formatDuration(summary.totalDurationSeconds)}</Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -234,7 +235,7 @@ export default function ProgressScreen() {
         <Card.Content style={styles.cardContent}>
           <View style={styles.rowBetween}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              PLAN ADHERENCE
+              {tr("PLANNED SESSIONS")}
             </Text>
             <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
               {summary.completedPlannedSessions}/{summary.plannedSessions} sessions
@@ -246,7 +247,7 @@ export default function ProgressScreen() {
                 {consistency === null ? "—" : formatPercent(consistency)}
               </Text>
               <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Consistency
+                {tr("Regularity")}
               </Text>
             </View>
             <View style={styles.adherenceValue}>
@@ -254,13 +255,13 @@ export default function ProgressScreen() {
                 {completion === null ? "—" : formatPercent(completion)}
               </Text>
               <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Distance completed
+                {tr("Distance completed")}
               </Text>
             </View>
             <View style={styles.adherenceValue}>
               <Text variant="headlineSmall">{summary.painReports}</Text>
               <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                Pain reports
+                {tr("Pain reports")}
               </Text>
             </View>
           </View>
@@ -271,8 +272,8 @@ export default function ProgressScreen() {
           />
           <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
             {summary.plannedSessions > 0
-              ? `${formatDistance(summary.plannedDistanceKm)} was scheduled in this period.`
-              : "No planned sessions fall inside this period; consistency stays blank."}
+              ? tr(`${formatDistance(summary.plannedDistanceKm)} was scheduled in this period.`)
+              : tr("No planned workouts in this period yet.")}
           </Text>
         </Card.Content>
       </Card>
@@ -280,9 +281,9 @@ export default function ProgressScreen() {
       <Card mode="elevated">
         <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            DISTANCE TREND
+            {tr("DISTANCE TREND")}
           </Text>
-          <Text variant="titleMedium">Training volume</Text>
+          <Text variant="titleMedium">{tr("Training volume")}</Text>
           {trends ? (
             <VolumeChart points={trends.points} />
           ) : (
@@ -294,9 +295,9 @@ export default function ProgressScreen() {
       <Card mode="elevated">
         <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            PACE PROGRESSION
+            {tr("PACE PROGRESSION")}
           </Text>
-          <Text variant="titleMedium">Average pace per bucket</Text>
+          <Text variant="titleMedium">{tr("Average pace per bucket")}</Text>
           {trends ? (
             <PaceChart points={trends.points} />
           ) : (
@@ -308,7 +309,7 @@ export default function ProgressScreen() {
       <Card mode="elevated">
         <Card.Content style={styles.cardContent}>
           <Text variant="labelMedium" style={styles.eyebrow}>
-            PERSONAL RECORDS
+            {tr("PERSONAL RECORDS")}
           </Text>
           {summary.personalRecords.length > 0 ? (
             summary.personalRecords.map((record) => (
@@ -327,7 +328,7 @@ export default function ProgressScreen() {
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              COACHING INSIGHTS
+              {tr("COACHING INSIGHTS")}
             </Text>
             {summary.insights.map((insight) => (
               <InsightRow key={insight.code} insight={insight} />
@@ -340,7 +341,7 @@ export default function ProgressScreen() {
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              RECENT WORKOUT COMPARISON
+              {tr("RECENT WORKOUT COMPARISON")}
             </Text>
             {summary.recentComparisons.slice(0, 4).map((comparison) => (
               <ComparisonRow key={comparison.completedWorkoutId} comparison={comparison} />
@@ -352,10 +353,9 @@ export default function ProgressScreen() {
       {!hasRuns ? (
         <Card mode="contained" style={{ borderRadius: radius.md }}>
           <Card.Content style={styles.cardContent}>
-            <Text variant="titleMedium">Your first chart starts with a run</Text>
+            <Text variant="titleMedium">{tr("Your first chart starts with a run")}</Text>
             <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-              Record a GPS or manual workout, then add feedback. Progress, pace and consistency are
-              calculated only from persisted results.
+              {tr("Record a GPS or manual workout, then add feedback. Progress, pace and regularity come from your saved runs.")}
             </Text>
           </Card.Content>
         </Card>
@@ -388,7 +388,7 @@ function RecordRow({ record }: { record: PersonalRecord }) {
         <Text variant="titleSmall">{RECORD_LABELS[record.distanceLabel]}</Text>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {record.achievedOn
-            ? `Achieved ${formatShortDate(record.achievedOn)} · ${record.actualDistanceKm?.toFixed(2) ?? "—"} km`
+            ? tr(`Achieved ${formatShortDate(record.achievedOn)} · ${record.actualDistanceKm?.toFixed(2) ?? "—"} km`)
             : "Baseline record from your runner profile"}
         </Text>
       </View>
@@ -437,13 +437,13 @@ function ComparisonRow({ comparison }: { comparison: WorkoutComparison }) {
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {formatShortDate(comparison.date)} · {formatDistance(comparison.actualDistanceKm)} actual
           {comparison.plannedDistanceKm != null
-            ? ` / ${formatDistance(comparison.plannedDistanceKm)} planned`
+            ? tr(` / ${formatDistance(comparison.plannedDistanceKm)} planned`)
             : ""}
         </Text>
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
           {formatPace(comparison.actualPaceSecPerKm)} actual
           {comparison.plannedPaceSecPerKm != null
-            ? ` · ${formatPace(comparison.plannedPaceSecPerKm)} target`
+            ? tr(` · ${formatPace(comparison.plannedPaceSecPerKm)} target`)
             : ""}
         </Text>
       </View>

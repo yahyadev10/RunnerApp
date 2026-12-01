@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -57,7 +58,7 @@ export default function RunScreen() {
       setCompleted(latest);
       setSyncMessage(
         summary.pending === 0
-          ? "All workouts synced."
+          ? tr("All workouts synced.")
           : `${summary.pending} workout${summary.pending === 1 ? "" : "s"} waiting to sync.`,
       );
       setSyncing(false);
@@ -85,12 +86,12 @@ export default function RunScreen() {
       return;
     }
     Alert.alert(
-      "Discard the active run?",
-      "Its recorded GPS data will be deleted.",
+      tr("Discard the active run?"),
+      tr("Its recorded GPS data will be deleted."),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: tr("Cancel"), style: "cancel" },
         {
-          text: "Discard",
+          text: tr("Discard"),
           style: "destructive",
           onPress: () => {
             void clearActiveRun(user.id).then(() => setActiveRun(null));
@@ -104,10 +105,10 @@ export default function RunScreen() {
     <Screen>
       <View>
         <Text variant="headlineMedium" style={styles.title}>
-          Run
+          {tr("Run")}
         </Text>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          GPS tracking, offline storage and post-run feedback.
+          {tr("GPS tracking, offline storage and post-run feedback.")}
         </Text>
       </View>
 
@@ -115,7 +116,7 @@ export default function RunScreen() {
         <Card mode="contained" style={{ backgroundColor: theme.colors.primaryContainer }}>
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              {activeRun.status === "running" ? "RUN IN PROGRESS" : "RUN PAUSED"}
+              {activeRun.status === "running" ? tr("RUN IN PROGRESS") : tr("RUN PAUSED")}
             </Text>
             <Text variant="displaySmall" style={{ color: theme.colors.onPrimaryContainer }}>
               {formatClock(elapsed)}
@@ -134,10 +135,10 @@ export default function RunScreen() {
               onPress={() => router.push("/run/tracking")}
               style={styles.button}
             >
-              Resume tracking
+              {tr("Resume tracking")}
             </Button>
             <Button mode="text" textColor={theme.colors.error} onPress={discardActive}>
-              Discard run
+              {tr("Discard run")}
             </Button>
           </Card.Content>
         </Card>
@@ -145,14 +146,13 @@ export default function RunScreen() {
         <Card mode="contained" style={{ backgroundColor: theme.colors.primaryContainer }}>
           <Card.Content style={styles.cardContent}>
             <Text variant="labelMedium" style={styles.eyebrow}>
-              READY TO RUN
+              {tr("READY TO RUN")}
             </Text>
             <Text variant="headlineSmall" style={{ color: theme.colors.onPrimaryContainer }}>
-              Track every kilometre
+              {tr("Track every kilometre")}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onPrimaryContainer }}>
-              Live pace, speed, route and distance. Runs stay saved offline until the
-              backend confirms them.
+              {tr("Live pace, speed, route and distance. Runs stay saved until they sync.")}
             </Text>
             <Button
               mode="contained"
@@ -161,14 +161,14 @@ export default function RunScreen() {
               style={styles.button}
               contentStyle={styles.buttonContent}
             >
-              Start GPS run
+              {tr("Start GPS run")}
             </Button>
             <Button
               mode="outlined"
               icon="pencil-outline"
               onPress={() => router.push("/run/manual")}
             >
-              Log manually
+              {tr("Log manually")}
             </Button>
           </Card.Content>
         </Card>
@@ -179,10 +179,10 @@ export default function RunScreen() {
           <Card.Content style={styles.cardContent}>
             <View style={styles.rowBetween}>
               <View style={styles.flex}>
-                <Text variant="titleSmall">Offline sync</Text>
+                <Text variant="titleSmall">{tr("Offline sync")}</Text>
                 <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {pending.length} workout{pending.length === 1 ? "" : "s"} waiting for the
-                  backend.
+                  {pending.length}{" "}
+                  {tr(pending.length === 1 ? "workout waiting to sync." : "workouts waiting to sync.")}
                 </Text>
               </View>
               <Button
@@ -191,7 +191,7 @@ export default function RunScreen() {
                 disabled={syncing}
                 onPress={() => void refresh()}
               >
-                Retry
+                {tr("Retry")}
               </Button>
             </View>
             {pending.find((item) => item.lastSyncError)?.lastSyncError ? (
@@ -208,9 +208,9 @@ export default function RunScreen() {
       ) : null}
 
       <View style={styles.sectionHeader}>
-        <Text variant="titleMedium">Recent activity</Text>
+        <Text variant="titleMedium">{tr("Recent activity")}</Text>
         <Text variant="labelSmall" style={{ color: theme.colors.onSurfaceVariant }}>
-          SAVED ON THIS DEVICE
+          {tr("SAVED ON THIS DEVICE")}
         </Text>
       </View>
 
@@ -218,7 +218,7 @@ export default function RunScreen() {
         <Card mode="elevated">
           <Card.Content style={styles.cardContent}>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-              No workouts yet. Start a GPS run or log a session manually.
+              {tr("No workouts yet. Start a GPS run or log a session manually.")}
             </Text>
           </Card.Content>
         </Card>
@@ -273,7 +273,7 @@ export default function RunScreen() {
                     color: item.syncedAt ? theme.colors.primary : theme.colors.secondary,
                   }}
                 >
-                  {item.syncedAt ? "Synced" : "Pending"}
+                  {item.syncedAt ? tr("Synced") : tr("Pending")}
                 </Text>
               </View>
             </Card.Content>

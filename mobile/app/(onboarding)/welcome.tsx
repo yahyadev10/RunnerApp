@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -15,6 +16,7 @@ import {
   toDecimal,
   toInteger,
 } from "@/features/onboarding/validation";
+import { useLanguageStore } from "@/stores/language-store";
 import { useOnboardingStore } from "@/stores/onboarding-store";
 import { spacing } from "@/theme";
 import type { PreferredLanguage } from "@/types/onboarding";
@@ -42,19 +44,19 @@ export default function WelcomeScreen() {
     const next: Errors = {};
     const fullName = data.fullName.trim();
     if (fullName.length < 2) {
-      next.fullName = "Enter your name.";
+      next.fullName = tr("Enter your name.");
     }
     if (data.age === null || data.age < 13 || data.age > 100) {
-      next.age = "Age must be between 13 and 100.";
+      next.age = tr("Age must be between 13 and 100.");
     }
     if (data.weightKg !== null && (data.weightKg < 20 || data.weightKg > 300)) {
-      next.weightKg = "Weight must be between 20 and 300 kg.";
+      next.weightKg = tr("Weight must be between 20 and 300 kg.");
     }
     if (data.heightCm !== null && (data.heightCm < 80 || data.heightCm > 250)) {
-      next.heightCm = "Height must be between 80 and 250 cm.";
+      next.heightCm = tr("Height must be between 80 and 250 cm.");
     }
     if (!isValidTimeZone(data.timeZone)) {
-      next.timeZone = "Enter a valid time zone, for example Europe/Paris.";
+      next.timeZone = tr("Enter a valid time zone, for example Europe/Paris.");
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -79,14 +81,14 @@ export default function WelcomeScreen() {
   return (
     <OnboardingShell
       step={1}
-      title="Let's build your coach"
-      subtitle="Tell PacePilot who you are. Your plan will be built from these real details, never from generic defaults."
+      title={tr("Let's build your coach")}
+      subtitle={tr("Tell PacePilot who you are. Your plan will be built from these real details, never from generic defaults.")}
       onNext={() => void onNext()}
       nextLoading={loading || saving}
       error={storeError}
     >
       <TextInput
-        label="Full name"
+        label={tr("Full name")}
         mode="outlined"
         value={data.fullName}
         onChangeText={(value) => update({ fullName: value })}
@@ -100,7 +102,7 @@ export default function WelcomeScreen() {
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextInput
-            label="Age"
+            label={tr("Age")}
             mode="outlined"
             value={data.age === null ? "" : String(data.age)}
             onChangeText={(value) => update({ age: toInteger(value) })}
@@ -112,7 +114,7 @@ export default function WelcomeScreen() {
         </View>
         <View style={styles.flex}>
           <TextInput
-            label="Time zone"
+            label={tr("Time zone")}
             mode="outlined"
             value={data.timeZone}
             onChangeText={(value) => update({ timeZone: value })}
@@ -128,7 +130,7 @@ export default function WelcomeScreen() {
       <View style={styles.row}>
         <View style={styles.flex}>
           <TextInput
-            label="Weight (kg)"
+            label={tr("Weight (kg)")}
             mode="outlined"
             value={data.weightKg === null ? "" : String(data.weightKg)}
             onChangeText={(value) => update({ weightKg: toDecimal(value) })}
@@ -140,7 +142,7 @@ export default function WelcomeScreen() {
         </View>
         <View style={styles.flex}>
           <TextInput
-            label="Height (cm)"
+            label={tr("Height (cm)")}
             mode="outlined"
             value={data.heightCm === null ? "" : String(data.heightCm)}
             onChangeText={(value) => update({ heightCm: toDecimal(value) })}
@@ -152,18 +154,20 @@ export default function WelcomeScreen() {
         </View>
       </View>
       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-        Weight and height are optional. They help estimate training load and energy needs.
+        {tr("Weight and height are optional. They help estimate training load and energy needs.")}
       </Text>
 
       <View style={styles.section}>
-        <Text variant="titleSmall">Preferred language</Text>
+        <Text variant="titleSmall">{tr("Preferred language")}</Text>
         <SegmentedButtons
           value={data.preferredLanguage}
-          onValueChange={(value) =>
-            update({ preferredLanguage: value as PreferredLanguage })
-          }
+          onValueChange={(value) => {
+            const next = value as PreferredLanguage;
+            update({ preferredLanguage: next });
+            void useLanguageStore.getState().setLanguage(next);
+          }}
           buttons={[
-            { value: "en", label: "English", icon: "translate" },
+            { value: "en", label: tr("English"), icon: "translate" },
             { value: "fr", label: "Français", icon: "translate" },
           ]}
         />

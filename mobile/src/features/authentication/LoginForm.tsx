@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -24,7 +25,7 @@ export function LoginForm() {
 
   async function onSubmit() {
     const nextEmailError = validateEmail(email);
-    const nextPasswordError = password ? null : "Password is required.";
+    const nextPasswordError = password ? null : tr("Password is required.");
     setEmailError(nextEmailError);
     setPasswordError(nextPasswordError);
     setFormError(null);
@@ -37,7 +38,7 @@ export function LoginForm() {
     try {
       await login({ email: email.trim(), password });
     } catch (error) {
-      setFormError(getErrorMessage(error, "Unable to sign in."));
+      setFormError(getErrorMessage(error, tr("Unable to sign in.")));
     } finally {
       setSubmitting(false);
     }
@@ -46,7 +47,7 @@ export function LoginForm() {
   return (
     <View style={styles.container}>
       <TextInput
-        label="Email"
+        label={tr("Email")}
         mode="outlined"
         value={email}
         onChangeText={setEmail}
@@ -62,7 +63,7 @@ export function LoginForm() {
       {emailError ? <HelperText type="error">{emailError}</HelperText> : null}
 
       <TextInput
-        label="Password"
+        label={tr("Password")}
         mode="outlined"
         value={password}
         onChangeText={setPassword}
@@ -96,15 +97,15 @@ export function LoginForm() {
         contentStyle={styles.buttonContent}
         style={styles.submit}
       >
-        Sign in
+        {tr("Sign in")}
       </Button>
 
       <View style={styles.footerRow}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          New to PacePilot?
+          {tr("New to PacePilot?")}
         </Text>
         <Button compact mode="text" onPress={() => router.push("/register")} disabled={submitting}>
-          Create account
+          {tr("Create account")}
         </Button>
       </View>
     </View>

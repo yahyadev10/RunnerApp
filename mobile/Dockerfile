@@ -16,6 +16,6 @@ RUN npm install --no-audit --no-fund
 
 COPY . .
 
-EXPOSE 8081 19000 19001 19002
+EXPOSE 8082 19000 19001 19002
 
-CMD ["npx", "expo", "start", "--lan", "--port", "8081"]
+CMD ["npx", "expo", "start", "--lan", "--port", "8082"]

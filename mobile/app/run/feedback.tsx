@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -27,12 +28,12 @@ import { formatDistance, formatDuration, formatPace, formatShortDate } from "@/u
 
 const RPE_HINTS: Record<number, string> = {
   1: "Very easy",
-  2: "Easy",
+  2: tr("Easy"),
   3: "Comfortable",
-  4: "Moderate",
+  4: tr("Moderate"),
   5: "Some effort",
   6: "Working",
-  7: "Hard",
+  7: tr("Hard"),
   8: "Very hard",
   9: "Near maximal",
   10: "Maximal",
@@ -131,9 +132,7 @@ export default function RunFeedbackScreen() {
         void queryClient.invalidateQueries({ queryKey: ["adaptation"] });
       }
       if (summary.pending > 0) {
-        setResultMessage(
-          "Saved on this device. It will sync automatically when the backend is reachable.",
-        );
+        setResultMessage(tr("Saved on this device. We'll sync it when you're back online."));
         return;
       }
       router.replace("/run");
@@ -282,7 +281,7 @@ export default function RunFeedbackScreen() {
 function Header({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.headerRow}>
-      <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel="Go back" />
+      <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel={tr("Go back")} />
       <Text variant="titleMedium" style={styles.headerTitle}>
         Post-run feedback
       </Text>

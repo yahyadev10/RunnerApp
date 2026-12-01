@@ -2,6 +2,7 @@ package com.pacepilot.performance;
 
 import com.pacepilot.performance.dto.PersonalRecordResponse;
 import com.pacepilot.user.User;
+import com.pacepilot.user.UserRepository;
 import com.pacepilot.workout.CompletedWorkout;
 import com.pacepilot.workout.CompletedWorkoutRepository;
 import java.math.BigDecimal;
@@ -24,11 +25,14 @@ public class PersonalRecordService {
 
     private final CompletedWorkoutRepository completedWorkoutRepository;
     private final PersonalRecordRepository personalRecordRepository;
+    private final UserRepository userRepository;
 
     public PersonalRecordService(CompletedWorkoutRepository completedWorkoutRepository,
-                                 PersonalRecordRepository personalRecordRepository) {
+                                 PersonalRecordRepository personalRecordRepository,
+                                 UserRepository userRepository) {
         this.completedWorkoutRepository = completedWorkoutRepository;
         this.personalRecordRepository = personalRecordRepository;
+        this.userRepository = userRepository;
     }
 
     public void updateForWorkout(User user, CompletedWorkout workout) {
@@ -83,6 +87,7 @@ public class PersonalRecordService {
     }
 
     private PersonalRecord upsertBest(User user, DistanceLabel label, CompletedWorkout workout) {
+        userRepository.findByIdForUpdate(user.getId()).orElseThrow();
         PersonalRecord record = personalRecordRepository
             .findByUser_IdAndDistanceLabel(user.getId(), label)
             .orElseGet(() -> {

@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -42,7 +43,7 @@ export function OnboardingShell({
   children,
   onBack,
   onNext,
-  nextLabel = "Save & continue",
+  nextLabel = tr("Save & continue"),
   nextLoading = false,
   nextDisabled = false,
   error,
@@ -61,17 +62,17 @@ export function OnboardingShell({
       >
         <View style={styles.header}>
           {onBack ? (
-            <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel="Go back" />
+            <IconButton icon="arrow-left" onPress={onBack} accessibilityLabel={tr("Go back")} />
           ) : (
             <IconButton
               icon="close"
               onPress={() => router.replace("/profile")}
-              accessibilityLabel="Close onboarding"
+              accessibilityLabel={tr("Close onboarding")}
             />
           )}
           <View style={styles.headerCenter}>
             <Text variant="labelSmall" style={{ color: theme.colors.primary, letterSpacing: 1.4 }}>
-              STEP {step} OF {TOTAL_STEPS}
+              {tr(`STEP ${step} OF ${TOTAL_STEPS}`)}
             </Text>
             <ProgressBar
               progress={step / TOTAL_STEPS}

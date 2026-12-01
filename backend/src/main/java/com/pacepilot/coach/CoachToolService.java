@@ -60,16 +60,6 @@ public class CoachToolService {
                 objectSchema(Map.of(), List.of())
             ),
             new LlmToolDefinition(
-                "getUpcomingWorkouts",
-                "Return upcoming planned workouts for the next days, with distance, pace and "
-                    + "instructions.",
-                objectSchema(
-                    Map.of("days", Map.of("type", "integer", "minimum", 1, "maximum", 90,
-                        "description", "Number of days to look ahead, default 14")),
-                    List.of()
-                )
-            ),
-            new LlmToolDefinition(
                 "getWorkoutHistory",
                 "Return completed workouts with actual distance, duration, pace and feedback.",
                 objectSchema(
@@ -93,15 +83,6 @@ public class CoachToolService {
                 "Return a deterministic recovery assessment from recent feedback. This is not a "
                     + "medical diagnosis.",
                 objectSchema(Map.of(), List.of())
-            ),
-            new LlmToolDefinition(
-                "analyzeCompletedWorkout",
-                "Analyze one completed workout against its planned distance and target pace.",
-                objectSchema(
-                    Map.of("workoutId", Map.of("type", "string", "format", "uuid",
-                        "description", "Completed workout identifier")),
-                    List.of("workoutId")
-                )
             ),
             new LlmToolDefinition(
                 "requestTrainingPlanAdjustment",

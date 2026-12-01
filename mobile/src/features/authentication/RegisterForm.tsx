@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -51,7 +52,7 @@ export function RegisterForm() {
     try {
       await register({ fullName: fullName.trim(), email: email.trim(), password });
     } catch (error) {
-      setFormError(getErrorMessage(error, "Unable to create your account."));
+      setFormError(getErrorMessage(error, tr("Unable to create your account.")));
     } finally {
       setSubmitting(false);
     }
@@ -60,7 +61,7 @@ export function RegisterForm() {
   return (
     <View style={styles.container}>
       <TextInput
-        label="Full name"
+        label={tr("Full name")}
         mode="outlined"
         value={fullName}
         onChangeText={setFullName}
@@ -74,7 +75,7 @@ export function RegisterForm() {
       {errors.fullName ? <HelperText type="error">{errors.fullName}</HelperText> : null}
 
       <TextInput
-        label="Email"
+        label={tr("Email")}
         mode="outlined"
         value={email}
         onChangeText={setEmail}
@@ -90,7 +91,7 @@ export function RegisterForm() {
       {errors.email ? <HelperText type="error">{errors.email}</HelperText> : null}
 
       <TextInput
-        label="Password"
+        label={tr("Password")}
         mode="outlined"
         value={password}
         onChangeText={setPassword}
@@ -111,7 +112,7 @@ export function RegisterForm() {
       {errors.password ? <HelperText type="error">{errors.password}</HelperText> : null}
 
       <TextInput
-        label="Confirm password"
+        label={tr("Confirm password")}
         mode="outlined"
         value={confirmation}
         onChangeText={setConfirmation}
@@ -141,15 +142,15 @@ export function RegisterForm() {
         contentStyle={styles.buttonContent}
         style={styles.submit}
       >
-        Create account
+        {tr("Create account")}
       </Button>
 
       <View style={styles.footerRow}>
         <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-          Already have an account?
+          {tr("Already have an account?")}
         </Text>
         <Button compact mode="text" onPress={() => router.push("/login")} disabled={submitting}>
-          Sign in
+          {tr("Sign in")}
         </Button>
       </View>
     </View>

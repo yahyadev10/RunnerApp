@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -142,7 +143,7 @@ export default function ManualWorkoutScreen() {
         <IconButton
           icon="arrow-left"
           onPress={() => (router.canGoBack() ? router.back() : router.replace("/run"))}
-          accessibilityLabel="Go back"
+          accessibilityLabel={tr("Go back")}
         />
         <Text variant="titleMedium" style={styles.headerTitle}>
           Log a workout

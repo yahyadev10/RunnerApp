@@ -3,9 +3,9 @@ import {
   pendingSync,
   updateCompletedWorkout,
 } from "@/features/run/run-storage";
+import { tr } from "@/i18n";
 import type { CompletedWorkoutPayload } from "@/types/workout";
 
-import { getErrorMessage } from "./http-error";
 import { workoutService } from "./workout-service";
 
 export interface SyncSummary {
@@ -60,7 +60,7 @@ export async function syncPendingWorkouts(userId: string): Promise<SyncSummary> 
       synced += 1;
     } catch (error) {
       await updateCompletedWorkout(userId, stored.clientWorkoutId, {
-        lastSyncError: getErrorMessage(error, "Sync failed"),
+        lastSyncError: tr("We'll sync your run when you're back online."),
       });
     }
   }

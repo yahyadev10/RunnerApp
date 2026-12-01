@@ -1,3 +1,4 @@
+import { tr } from "@/i18n";
 import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -10,6 +11,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Text, useTheme } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { authGradient, radius, spacing } from "@/theme";
 
 interface AuthShellProps {
@@ -39,8 +41,12 @@ export function AuthShell({ title, subtitle, children, footer }: AuthShellProps)
                 <Text style={[styles.logoMark, { color: theme.colors.onPrimary }]}>P</Text>
               </View>
               <Text variant="titleMedium" style={styles.brandName}>
-                PacePilot AI
+                {tr("PacePilot AI")}
               </Text>
+            </View>
+
+            <View style={styles.languageRow}>
+              <LanguageToggle />
             </View>
 
             <Text variant="displaySmall" style={styles.title}>
@@ -100,6 +106,10 @@ const styles = StyleSheet.create({
     color: "#F2FFF8",
     fontWeight: "700",
     letterSpacing: 0.4,
+  },
+  languageRow: {
+    alignSelf: "flex-start",
+    marginBottom: spacing.md,
   },
   title: {
     color: "#F7FFFB",
